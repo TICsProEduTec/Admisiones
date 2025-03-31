@@ -1,0 +1,79 @@
+
+export function getSheetData(sheetName) {
+  return new Promise((resolve, reject) => {
+    google.script.run
+      .withSuccessHandler((res) => {
+        console.log(res);
+        resolve(res);
+      })
+      .withFailureHandler((msg) => {
+        console.log(msg);
+        reject(msg);
+      })
+      .getSheetData(sheetName);
+  });
+}
+
+export function anotherFunction() {
+  // Function implementation
+}
+
+export function yetAnotherFunction() {
+  // Function implementation
+}
+export function verificacionNum(number){
+  return new Promise((resolve, reject) => {
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(reject)
+      .verificacionNum(number);
+  })
+}
+export function checkLogin(username) {
+  return new Promise((resolve, reject) => {
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(reject)
+      .checkLogin(username);
+  })
+}
+export function filtrarEstudiantesPorNombre(nombreEstudiante){
+  return new Promise((resolve, reject) => {
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(reject)
+      .filtrarEstudiantesPorNombre(nombreEstudiante);
+  })
+}
+export function getNameAsesor(username){
+  return new Promise((resolve, reject) => {
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(reject)
+      .getNameAsesor(username);
+  })
+}
+export function getNamesMatriculados(dato, nameSheet){
+  return new Promise((resolve, reject) => {
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(reject)
+      .getNamesMatriculados(dato, nameSheet);
+  })
+}
+export function retornarObservacion(x,text, asesor){
+  return new Promise((resolve, reject) => {
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(reject)
+      .retornarObservacion(x,text,asesor);
+  })
+}
+export function cambioEstadoAutomatico(num, automatico){
+  return new Promise((resolve, reject) => {
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(reject)
+      .cambioEstadoAutomatico(num, automatico)
+  })
+}

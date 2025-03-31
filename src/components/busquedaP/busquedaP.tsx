@@ -1,0 +1,106 @@
+import { cn } from "@/lib/utils"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import * as serveFns from "@/server/gas"
+import { useState } from "react"
+import Modal from "./Modal";
+
+export function BusquedaP({
+  className,
+  ...props
+}: React.ComponentProps<"div">) {
+  const [num, setNum] = useState<string>("");
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalContent, setModalContent] = useState<{ numP?: string; nomA?: string; fecha?: string; error?: string }>({});
+
+  const handleSubmitNumP = async (num: string) => {
+    try {
+      const data = await serveFns.verificacionNum(num);
+      const parsedData = typeof data === 'string' ? JSON.parse(data) : data;
+      setModalContent(parsedData);
+      setIsModalOpen(true);
+    } catch (error) {
+      console.error(error);
+      setModalContent({error: "Error debes ingresar el prefijo 593"});
+      setIsModalOpen(true);
+    }
+  }
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    handleSubmitNumP(num);
+  };
+
+  return (
+    <div className={cn("flex flex-col gap-6", className)} {...props}>
+      <Card className="overflow-hidden">
+        <CardContent className="grid p-0 md:grid-cols-2">
+          <form className="p-6 md:p-8" onSubmit={handleSubmit}>
+            <div className="flex flex-col gap-6">
+              <div className="flex flex-col items-center text-center">
+                <h1 className="text-2xl font-bold">Búsqueda de Prospectos</h1>
+                <p className="text-balance text-muted-foreground">
+                  Ingresa el número de tu prospecto
+                </p>
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="email">Número de celular</Label>
+                <Input
+                  id="number"
+                  type="number"
+                  placeholder="593995875130"
+                  value={num}
+                  onChange={(e) => setNum(e.target.value)}
+                  required
+                />
+              </div>
+              <Button type="submit" className="w-full">
+                Buscar🧐
+              </Button>
+              <div className="text-center text-sm">
+                Una vez respondido el formulario, recuerda esperar unos segundo😉
+              </div>
+            </div>
+          </form>
+          <div className="relative hidden bg-muted md:block">
+            <img
+              src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQthaOBmsypJGDFG6mSf5CTEqc96QCPuiiBcg&s"
+              alt="Image"
+              className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
+            />
+          </div>
+        </CardContent>
+      </Card>
+      <div className="text-balance text-center text-xs text-muted-foreground [&_a]:underline [&_a]:underline-offset-4 hover:[&_a]:text-primary">
+        © 2025 ProEduTec. Todos los derechos reservados.
+      </div>
+      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
+        <h2 className="text-lg font-bold">Resultado de la búsqueda</h2>
+        {modalContent && !modalContent.error ? (
+          modalContent.numP ? (
+            <div className="mt-4">
+              <p className="text-center text-red-400"><strong>Este prospecto ya esta registrado🙁</strong></p>
+              <p><strong>Número de Prospecto:</strong> {modalContent.numP}</p>
+              <p><strong>Nombre de la Academia:</strong> {modalContent.nomA}</p>
+              <p><strong>Fecha:</strong> {modalContent.fecha ? new Date(modalContent.fecha).toLocaleString() : "Fecha no disponible"}</p>
+            </div>
+          ) : (
+            <div className="mt-4">
+              <p className="text-center"><strong>Este numero no esta prospectado🤩</strong></p>
+              <p className="text-center">Por favor ingresa al siguiente formulario para registrarlo😎</p>
+              <a href="https://docs.google.com/forms/d/e/1FAIpQLSf9_LaE-X_oZDXAK6ODO9-koqhbZDLnjq_avVVzTKu9oUUl1w/viewform" target="_blank" rel="noopener noreferrer">
+                <Button>Ir a formulario🚀</Button>
+              </a>
+            </div>
+          )
+        ) : (
+          <p className="mt-4 text-center text-red-400"><strong>❌{modalContent?.error}🙃</strong></p>
+        )}
+        <div className="mt-4 flex justify-end">
+          <Button onClick={() => setIsModalOpen(false)}>Cerrar</Button>
+        </div>
+      </Modal>
+    </div>
+  )
+}
