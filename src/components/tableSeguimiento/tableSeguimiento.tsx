@@ -65,8 +65,17 @@ export default function TableSeguimiento({ nameA }: TableSeguimientoProps) {
   const [open, setOpen] = useState(false);
   const [selectedObservation, setSelectedObservation] = useState<string | null>(null);
   const [numCelular, setNumCelular] = useState('');
+  const [blockedData, setBlockedData] = useState<{matriculados:Set<string>; pagos:Set<string>} | null>(null);
   useEffect(() => {
-    getData(nameA).then((data) => setData(data));
+    let isMounted = true;
+    getData(nameA).then((data) => {
+      if(isMounted){
+        setData(data);        
+      }
+      });
+      return () => {
+        isMounted = false;
+      };
   }, [nameA]);
   
   const handleObservationChange = (observation: string, celular:string) => {
@@ -86,9 +95,34 @@ export default function TableSeguimiento({ nameA }: TableSeguimientoProps) {
       });
     setOpen(false);
   };
+  const getAllBlockedData = async (): Promise<{ matriculados: Set<string>; pagos: Set<string> }> => {
+    try {
+        const [matriculados, pagos] = await Promise.all([
+            serveFns.getAllMatriculados(),
+            serveFns.getAllPagos()
+        ]);
+        const parsedMatriculados = typeof matriculados === "string" ? JSON.parse(matriculados) : matriculados;
+        const parsedPagos = typeof pagos === "string" ? JSON.parse(pagos) : pagos;
+        // Transformar todos los elementos en cadenas
+        const matriculadosAsString = parsedMatriculados.map((item: any) => String(item).trim());
+        const pagosAsString = parsedPagos.map((item: any) => String(item).trim());
+        return { matriculados: new Set<string>(matriculadosAsString), pagos: new Set<string>(pagosAsString) };
+    } catch (error) {
+        console.error("Error al obtener datos bloqueados:", error);
+        return { matriculados: new Set<string>(), pagos: new Set<string>() };
+    }
+  };
+  useEffect(() => {
+    getAllBlockedData().then(setBlockedData);
+  }, []);
+  
   const memoizedDataTable = useMemo(() => {
-    return <DataTable columns={columns(handleObservationChange)} data={data} />;
-  }, [data])
+    if(!blockedData){
+      return <p>Cargando datos...</p>
+    }
+    return <DataTable columns={columns(handleObservationChange, blockedData)} data={data} />;
+  }, [data, blockedData])
+ 
   return (
     <div>
       <div>

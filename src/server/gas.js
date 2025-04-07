@@ -1,4 +1,3 @@
-
 export function getSheetData(sheetName) {
   return new Promise((resolve, reject) => {
     google.script.run
@@ -75,5 +74,37 @@ export function cambioEstadoAutomatico(num, automatico){
       .withSuccessHandler(resolve)
       .withFailureHandler(reject)
       .cambioEstadoAutomatico(num, automatico)
+  })
+}
+export function cambioEstadoPerdido(num, texto){
+  return new Promise((resolve, reject) => {
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(reject)
+      .cambioEstadoPerdido(num, texto)
+  })
+}
+export function getAllMatriculados(){
+  return new Promise((resolve, reject) => {
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(reject)
+      .getAllMatriculados()
+  })
+}
+export function getAllPagos(){
+  return new Promise((resolve, reject)=> {
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(reject)
+      .getAllPagos()
+  })
+}
+export function reinsertarProspecto(numP, asesor){
+  return new Promise((resolve, reject)=> {
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(reject)
+      .reinsertarProspecto(numP, asesor)
   })
 }

@@ -46,7 +46,7 @@ export default function Dashboard() {
                 </div>
             </nav>
             <div className="content bg-white">
-                {currentContent === "BusquedaProspecto" && <BusquedaProspecto />}
+                {currentContent === "BusquedaProspecto" && <BusquedaProspecto nameAsesor={nameUser} />}
                 {currentContent === "SeguimientoProspecto" && <SeguimientoProspecto nameAsesor={nameUser}/>}
             </div>
         </div>

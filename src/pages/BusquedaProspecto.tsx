@@ -1,10 +1,14 @@
 import React from "react";
 import BusquedaPros from "../app/busquedaP/page";
 
-const BusquedaProspecto = () => {
+interface BusquedaProspectoProps{
+    nameAsesor:string;
+}
+
+const BusquedaProspecto: React.FC<BusquedaProspectoProps> = ({nameAsesor}) => {
     return (
         <div>
-            <BusquedaPros />
+            <BusquedaPros nameAs={nameAsesor} />
         </div>
     )
 };

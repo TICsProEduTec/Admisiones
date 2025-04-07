@@ -7,13 +7,18 @@ import * as serveFns from "@/server/gas"
 import { useState } from "react"
 import Modal from "./Modal";
 
+interface BusquedaProps{
+  nameA:string;
+}
+
 export function BusquedaP({
   className,
+  nameA,
   ...props
-}: React.ComponentProps<"div">) {
+}: React.ComponentProps<"div"> & BusquedaProps) {
   const [num, setNum] = useState<string>("");
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [modalContent, setModalContent] = useState<{ numP?: string; nomA?: string; fecha?: string; error?: string }>({});
+  const [modalContent, setModalContent] = useState<{ numP?: string; nomA?: string; fecha?: string;  estado?:string; error?: string }>({});
 
   const handleSubmitNumP = async (num: string) => {
     try {
@@ -31,7 +36,18 @@ export function BusquedaP({
     e.preventDefault();
     handleSubmitNumP(num);
   };
-
+  const handleReinsertarProspecto = async (numP: string, asesor: string) => {
+    try {
+      const response = await serveFns.reinsertarProspecto(numP, asesor); // Llama a la función en el servidor
+      console.log("Numero: ", numP);
+      console.log("Asesor: ", asesor)
+      console.log("Prospecto reintegrado:", response);
+      setModalContent({ ...modalContent, estado: "REINSERTADO" }); // Actualiza el estado del modal
+    } catch (error) {
+      console.error("Error al reinsertar el prospecto:", error);
+      setModalContent({ ...modalContent, error: "Error al reinsertar el prospecto" });
+    }
+  };
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card className="overflow-hidden">
@@ -78,14 +94,28 @@ export function BusquedaP({
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
         <h2 className="text-lg font-bold">Resultado de la búsqueda</h2>
         {modalContent && !modalContent.error ? (
-          modalContent.numP ? (
-            <div className="mt-4">
-              <p className="text-center text-red-400"><strong>Este prospecto ya esta registrado🙁</strong></p>
-              <p><strong>Número de Prospecto:</strong> {modalContent.numP}</p>
-              <p><strong>Nombre de la Academia:</strong> {modalContent.nomA}</p>
-              <p><strong>Fecha:</strong> {modalContent.fecha ? new Date(modalContent.fecha).toLocaleString() : "Fecha no disponible"}</p>
-            </div>
-          ) : (
+          modalContent.numP ?(
+            modalContent.estado === "PERDIDO" ? (
+              <div className="mt-4">
+                <p className="text-center text-red-400">
+                  <strong>Este prospecto está caducado. ¿Quieres reinsertarlo? 🕒</strong>
+                </p>  
+                <p><strong>Número de Prospecto:</strong> {modalContent.numP}</p>
+                <p><strong>Nombre de la Academia:</strong> {modalContent.nomA}</p>
+                <p><strong>Fecha:</strong> {modalContent.fecha ? new Date(modalContent.fecha).toLocaleString() : "Fecha no disponible"}</p>
+                <div className="mt-4 flex justify-center">
+                  <Button onClick={() => modalContent.numP && handleReinsertarProspecto(modalContent.numP, nameA)}>Reinsertar</Button>
+                </div>
+              </div>
+            ) : (
+              <div className="mt-4">
+                <p className="text-center text-red-400"><strong>Este prospecto ya esta registrado🙁</strong></p>
+                <p><strong>Número de Prospecto:</strong> {modalContent.numP}</p>
+                <p><strong>Nombre de la Academia:</strong> {modalContent.nomA}</p>
+                <p><strong>Fecha:</strong> {modalContent.fecha ? new Date(modalContent.fecha).toLocaleString() : "Fecha no disponible"}</p>
+              </div>
+            ) 
+          ):(
             <div className="mt-4">
               <p className="text-center"><strong>Este numero no esta prospectado🤩</strong></p>
               <p className="text-center">Por favor ingresa al siguiente formulario para registrarlo😎</p>

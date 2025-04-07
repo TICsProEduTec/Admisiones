@@ -72,11 +72,13 @@ function data(x) {
   const numP = sheet.getRange(`H${resultIndex}`).getValue();
   const nomA = sheet.getRange(`I${resultIndex}`).getValue();
   const fecha = sheet.getRange(`B${resultIndex}`).getValue();
+  const estado = sheet.getRange(`L${resultIndex}`).getValue();
   // Retornar los valores de las columnas correspondientes
   return {
       numP,
       nomA,
-      fecha
+      fecha,
+      estado
   };
 }
 /*--------Login--------*/
@@ -188,7 +190,7 @@ function retornarObservacion(x,text, asesor){
   const admisiones = sheet.getSheetByName("SEGUIMIENTO ADMISIONES");
   var rango = admisiones.getRange(`H3:H${admisiones.getLastRow()}`).getValues();
   rango = rango.map((row, index) => ({
-    value: row[0],
+    value: String(row[0]),
     index:index+3
   }));
   rango.sort((a, b) => {
@@ -198,7 +200,7 @@ function retornarObservacion(x,text, asesor){
           a.value.localeCompare(b.value) : 
           (typeof a.value === 'number' ? -1 : 1);
   });
-  const id = binarySearch(rango,0,rango.length -1, x);
+  const id = binarySearch(rango,0,rango.length -1, String(x));
   admisiones.getRange(`K${id}`).setValue(text);
   //**Historial*//
   try {
@@ -216,7 +218,7 @@ function retornarObservacion(x,text, asesor){
 
         // Establece los valores en la próxima fila disponible
         historial.getRange(`A${ultimahoja}`).setValue(fecha);
-        historial.getRange(`B${ultimahoja}`).setValue(x);
+        historial.getRange(`B${ultimahoja}`).setValue(String(x));
         historial.getRange(`C${ultimahoja}`).setValue(text);
         historial.getRange(`D${ultimahoja}`).setValue(asesor);
 
@@ -267,7 +269,7 @@ function cambioEstadoAutomatico(num, automatico) {
 
     // Solo escribir si hay cambios
     if (datosAdmisiones[id][4] !== texto) {
-      admisiones.getRange(id + 3, 12).setValue(texto); // Columna L (12)
+      //admisiones.getRange(id + 3, 12).setValue(texto); // Columna L (12)
     }
 
   } catch (error) {
@@ -285,4 +287,82 @@ function crearIndice(datos, columna) {
     value: String(fila[columna]),
     index: index
   })).sort((a, b) => a.value.localeCompare(b.value));
+}
+function cambioEstadoPerdido(num, texto){
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) { // Intenta bloquear por 10 segundos
+    Logger.log("Otra instancia está ejecutando el script. Cancelando ejecución...");
+    return;
+  }
+  try{
+    const sheet = SpreadsheetApp.openById("1kH96PP7faQailHj6XamT3Gz0x1khYVqrwsM_pQrrGdM");
+    const admisiones = sheet.getSheetByName("SEGUIMIENTO ADMISIONES"); 
+    const datosAdmisiones = admisiones.getRange(`H3:L${admisiones.getLastRow()}`).getValues();
+    const rangoAdmisiones = crearIndice(datosAdmisiones, 0);
+    // Buscar ID
+    const id = binarySearch(rangoAdmisiones,0,rangoAdmisiones.length-1, String(num));;
+    if (id === -1) return;
+    admisiones.getRange(id + 3, 12).setValue(texto); // Columna L (12)
+  }catch(error){
+    return console.log("Error en cambio de estado a perdido: ", error)
+  }finally{
+    lock.releaseLock();
+  }
+}
+function getAllMatriculados() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("MATRICULADOS");
+  var dataColumnO = sheet.getRange(`O2:O${sheet.getLastRow()}`).getValues(); // Columna O
+  var dataColumnU = sheet.getRange(`U2:U${sheet.getLastRow()}`).getValues(); // Columna U
+
+  // Combinar ambas columnas en un solo arreglo
+  var combinedData = dataColumnO
+    .concat(dataColumnU) // Combinar las dos columnas
+    .map(row => String(row[0]).trim()) // Convertir todos los valores a cadenas y eliminar espacios
+    .filter(value => value); // Eliminar valores vacíos o nulos
+
+  // Eliminar duplicados
+  var uniqueData = [...new Set(combinedData)];
+
+  return JSON.stringify(uniqueData); // Retornar como JSON
+}
+function getAllPagos() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("PAGOS");
+  var data = sheet.getDataRange().getValues();
+  return JSON.stringify(data.map(row => row[0])); // Suponiendo que el número de celular está en la primera columna
+}
+function reinsertarProspecto(numP, asesor) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) { // Intenta bloquear por 10 segundos
+    Logger.log("Otra instancia está ejecutando el script. Cancelando ejecución...");
+    return;
+  }
+
+  try {
+    const sheet = SpreadsheetApp.openById("1kH96PP7faQailHj6XamT3Gz0x1khYVqrwsM_pQrrGdM");
+    const admisiones = sheet.getSheetByName("SEGUIMIENTO ADMISIONES"); 
+    const admisionesFormulario = sheet.getSheetByName("Respuestas de formulario 1");
+    const datosAdmisiones = admisiones.getRange(`H3:L${admisiones.getLastRow()}`).getValues();
+    const datosAdFo = admisionesFormulario.getRange(`L3480:S${admisionesFormulario.getLastRow()}`).getValues();
+    const rangoAdmisiones = crearIndice(datosAdmisiones, 0);
+    const rangoAdFo = crearIndice(datosAdFo,0);
+    console.log(rangoAdFo)
+    // Buscar ID
+    const id = binarySearch(rangoAdmisiones, 0, rangoAdmisiones.length - 1, String(numP));
+    const idFo = binarySearch(rangoAdFo,0,rangoAdFo.length - 1, String(numP));
+    console.log(idFo);
+    if(idFo === -1) return;
+    if (id === -1) return;
+    // Crear la fecha actual
+    const currentDate = new Date();
+    const fecha = `${currentDate.getDate().toString().padStart(2, '0')}/${(currentDate.getMonth() + 1).toString().padStart(2, '0')}/${currentDate.getFullYear()}`; // Formato dd/mm/yyyy
+
+    // Actualizar los valores en la hoja
+    admisionesFormulario.getRange(idFo + 3480, 19).setValue(asesor); // Columna I
+    admisionesFormulario.getRange(idFo + 3480, 1).setValue(fecha); // Columna B
+    admisiones.getRange(id + 3, 12).setValue("PENDIENTE"); // Columna L
+  } catch (error) {
+    Logger.log("Error en reinsertarProspecto: " + error);
+  } finally {
+    lock.releaseLock();
+  }
 }
