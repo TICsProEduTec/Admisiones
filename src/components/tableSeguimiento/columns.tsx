@@ -93,7 +93,7 @@ export const columns = (handleObservationChange: (observation: string, celular: 
             accessorKey: "formulario1",
             header:"F. Matricula",
             cell: ({ row }) => {
-                var isBlocked = blockedData.matriculados.has(row.original.celular);               
+                var isBlocked = blockedData.matriculados.has(String(row.original.celular));
                 if(row.original.estado === "PERDIDO"){
                     isBlocked = true;
                 }
@@ -110,15 +110,15 @@ export const columns = (handleObservationChange: (observation: string, celular: 
             accessorKey: "formulario2",
             header:"F. Pago",
             cell: ({ row }) => {
-                var isBlocked2 = blockedData.pagos.has(row.original.celular);
-                var isBlocked = blockedData.matriculados.has(row.original.celular);
+                var isBlocked2 = blockedData.pagos.has(String(row.original.celular));
+                var isBlocked = blockedData.matriculados.has(String(row.original.celular));
 
                 if(row.original.estado === "PERDIDO"){
                     isBlocked = false;
                     isBlocked2 = false;
                 }else if(row.original.estado === "PENDIENTE"){
-                    isBlocked2 = blockedData.pagos.has(row.original.celular);
-                    isBlocked = blockedData.matriculados.has(row.original.celular);
+                    isBlocked2 = blockedData.pagos.has(String(row.original.celular));
+                    isBlocked = blockedData.matriculados.has(String(row.original.celular));
                     if(isBlocked && isBlocked2 && row.original.estado === "PENDIENTE"){
                         updateEstadoToPerdido(row.original.celular, "MATRICULADO")
                     }
