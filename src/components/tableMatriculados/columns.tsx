@@ -97,19 +97,22 @@ export const columns = (
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="bg-white shadow-lg rounded-md p-4 text-black">
-                            <DropdownMenuLabel className="flex justify-center items-center text-center font-bold mb-2">Acciones</DropdownMenuLabel>
-                            <DropdownMenuItem
-                                className="cursor-pointer flex items-center mb-2"
-                                onClick={() => handleSendCertificado(payment.numeroCedula)}
-                            >
-                                Enviar certificado de matrícula
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                                className="cursor-pointer flex items-center mb-2"
-                                onClick={() => handleSendCredenciales(payment.numeroCedula)}
-                            >
-                                Enviar credenciales por correo
-                            </DropdownMenuItem>
+                            <DropdownMenuLabel className="flex justify-center items-center text-center font-bold mb-2">Estamos actualizando el sistema.</DropdownMenuLabel>
+                            {/*
+                                <DropdownMenuLabel className="flex justify-center items-center text-center font-bold mb-2">Acciones</DropdownMenuLabel>
+                                <DropdownMenuItem
+                                    className="cursor-pointer flex items-center mb-2"
+                                    onClick={() => handleSendCertificado(payment.numeroCedula)}
+                                >
+                                    Enviar certificado de matrícula
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                    className="cursor-pointer flex items-center mb-2"
+                                    onClick={() => handleSendCredenciales(payment.numeroCedula)}
+                                >
+                                    Enviar credenciales por correo
+                                </DropdownMenuItem>
+                            */}
                         </DropdownMenuContent>
                     </DropdownMenu>
                 );

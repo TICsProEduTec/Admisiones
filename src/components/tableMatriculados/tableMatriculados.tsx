@@ -4,9 +4,9 @@ import { DataTable } from "./data-table"
 import * as serveFns from "@/server/gas"
 import ModalSendGmail from "./Modal";
 
-async function getData(name: string): Promise<Payment[]> {
+async function getData(name: string, oferta:string): Promise<Payment[]> {
   try {
-    const data = await serveFns.filtrarEstudiantesMatriculadosPorNombre(name);
+    const data = await serveFns.filtrarEstudiantesMatriculadosPorNombre(name, oferta);
     
     // Asegúrate de que data es un arreglo
     if (typeof data === 'string') {
@@ -74,9 +74,11 @@ export default function TableMatriculados({ nameA }: TableMatriculadosProps) {
   const [selectedObservation, setSelectedObservation] = useState<string | null>(null);
   const [numCelular, setNumCelular] = useState('');
   const [blockedData, setBlockedData] = useState<{matriculados:Set<string>; pagos:Set<string>} | null>(null);
+  const [selectedOferta, setSelectedOferta] = useState("ORDINARIO FORMAL COSTA");
+  
   useEffect(() => {
     let isMounted = true;
-    getData(nameA).then((data) => {
+    getData(nameA, selectedOferta).then((data) => {
       if(isMounted){
         setData(data);        
       }
@@ -84,7 +86,7 @@ export default function TableMatriculados({ nameA }: TableMatriculadosProps) {
       return () => {
         isMounted = false;
       };
-  }, [nameA]);
+  }, [nameA, selectedOferta]);
   
   const handleObservationChange = (observation: string, celular:string) => {
     console.log("Test se envio");
@@ -169,7 +171,15 @@ export default function TableMatriculados({ nameA }: TableMatriculadosProps) {
     if(!blockedData){
       return <p>Cargando datos...</p>
     }
-    return <DataTable columns={columns(handleSendCertificado, handleSendCredenciales)} data={data} />;
+    return (
+      <DataTable 
+        key={selectedOferta} 
+        columns={columns(handleSendCertificado, handleSendCredenciales)} 
+        data={data} 
+        selectedOferta={selectedOferta}
+        setSelectedOferta={setSelectedOferta}
+      />
+    );
   }, [data, blockedData])
  
   return (

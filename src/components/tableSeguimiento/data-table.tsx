@@ -56,7 +56,7 @@ import { Badge } from "../ui/badge"
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from "../ui/dropdown-menu"
 import { Button } from "../ui/button"
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, ChevronsLeftIcon, ChevronsRightIcon, ColumnsIcon, PlusIcon } from "lucide-react"
-import { useId, useMemo, useState } from "react"
+import { useEffect, useId, useMemo, useState } from "react"
 import { z } from "zod"
 export const schema = z.object({
   id: z.number(),
@@ -105,8 +105,13 @@ function DraggableRow({ row }: { row: Row<z.infer<typeof schema>> }) {
 export function DataTable<TData, TValue>({
   columns,
   data,
-}: DataTableProps<TData, TValue>) {
-  const [datas, setData] = useState(() => data);
+  selectedOferta,
+  setSelectedOferta,
+}: DataTableProps<TData, TValue> & {
+  selectedOferta: string,
+  setSelectedOferta: (oferta: string) => void
+}) {
+  const [datas, setData] = useState(data);
   const [rowSelection, setRowSelection] = useState({})
   const [columnVisibility, setColumnVisibility] =
     useState<VisibilityState>({})
@@ -157,41 +162,39 @@ export function DataTable<TData, TValue>({
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event
     if (active && over && active.id !== over.id) {
-      setData((datas) => {
+      setData((data) => {
         const oldIndex = dataIds.indexOf(active.id)
         const newIndex = dataIds.indexOf(over.id)
-        return arrayMove(datas, oldIndex, newIndex)
+        return arrayMove(data, oldIndex, newIndex)
       })
     }
   }
-  
-
   return (
-    <Tabs defaultValue="outline" className="flex w-full flex-col justify-start gap-6 text-white">
+    <Tabs defaultValue={selectedOferta} className="flex w-full flex-col justify-start gap-6 text-white">
       <div className="flex items-center justify-between px-4 lg:px-6">
         <Label htmlFor="view-selector" className="sr-only">
           View
         </Label>
-        <Select defaultValue="outline">
+        <Select value={selectedOferta} onValueChange={setSelectedOferta}>
             <SelectTrigger
-              className="bg-[#1e1e2f] @4xl/main:hidden flex w-fit"
+              className="bg-[#1e1e2f] @4xl/main:hidden flex w-fit text-white"
               id="view-selector"
             >
               <SelectValue placeholder="Select a view" />
             </SelectTrigger>
-            <SelectContent className="bg-[#1e1e2f]">
-              <SelectItem value="outline">pcei</SelectItem>
-              <SelectItem value="past-performance">formal costa</SelectItem>
-              <SelectItem value="key-personnel">formal sierra</SelectItem>
+            <SelectContent className="bg-[#1e1e2f] text-white">
+              <SelectItem value="INTENSIVO VIRTUAL">INTENSIVO VIRTUAL</SelectItem>
+              <SelectItem value="ORDINARIO FORMAL COSTA">ORDINARIO FORMAL COSTA</SelectItem>
+              <SelectItem value="ORDINARIO FORMAL SIERRA">ORDINARIO FORMAL SIERRA</SelectItem>
             </SelectContent>
         </Select>
         <TabsList className="@4xl/main:flex hidden">
-          <TabsTrigger value="outline">pcei</TabsTrigger>
-          <TabsTrigger value="past-performance" className="gap-1">    
-            formal costa
+          <TabsTrigger value="INTENSIVO VIRTUAL">INTENSIVO VIRTUAL</TabsTrigger>
+          <TabsTrigger value="ORDINARIO FORMAL COSTA" className="gap-1">    
+            ORDINARIO FORMAL COSTA
           </TabsTrigger>
-          <TabsTrigger value="key-personnel" className="gap-1">
-            formal sierra
+          <TabsTrigger value="ORDINARIO FORMAL SIERRA" className="gap-1">
+            ORDINARIO FORMAL SIERRA
           </TabsTrigger>
         </TabsList>
         <div className="flex items-center gap-2">
@@ -230,7 +233,7 @@ export function DataTable<TData, TValue>({
             </DropdownMenu>
         </div> 
       </div>
-      <TabsContent value="outline"
+      <TabsContent value={selectedOferta}
         className="relative flex flex-col gap-4 overflow-auto px-4 lg:px-6">    
         <div className="overflow-hidden rounded-lg border">
           <DndContext
@@ -330,7 +333,7 @@ export function DataTable<TData, TValue>({
             </div>
             <div className="ml-auto flex items-center gap-2 lg:ml-0">
               <Button
-                variant="outline"
+                variant="default"
                 className="hidden h-8 w-8 p-0 lg:flex bg-black"
                 onClick={() => table.setPageIndex(0)}
                 disabled={!table.getCanPreviousPage()}
@@ -339,7 +342,7 @@ export function DataTable<TData, TValue>({
                 <ChevronsLeftIcon />
               </Button>
               <Button
-                variant="outline"
+                variant="default"
                 className="size-8 bg-black"
                 size="icon"
                 onClick={() => table.previousPage()}
@@ -349,7 +352,7 @@ export function DataTable<TData, TValue>({
                 <ChevronLeftIcon />
               </Button>
               <Button
-                variant="outline"
+                variant="default"
                 className="size-8 bg-black"
                 size="icon"
                 onClick={() => table.nextPage()}
@@ -359,7 +362,7 @@ export function DataTable<TData, TValue>({
                 <ChevronRightIcon />
               </Button>
               <Button
-                variant="outline"
+                variant="default"
                 className="hidden size-8 lg:flex bg-black"
                 size="icon"
                 onClick={() => table.setPageIndex(table.getPageCount() - 1)}
@@ -371,21 +374,6 @@ export function DataTable<TData, TValue>({
             </div>
           </div>
         </div>
-      </TabsContent>
-      <TabsContent
-        value="past-performance"
-        className="flex flex-col px-4 lg:px-6"
-      >
-        <div className="aspect-video w-full flex-1 rounded-lg border border-dashed"></div>
-      </TabsContent>
-      <TabsContent value="key-personnel" className="flex flex-col px-4 lg:px-6">
-        <div className="aspect-video w-full flex-1 rounded-lg border border-dashed"></div>
-      </TabsContent>
-      <TabsContent
-        value="focus-documents"
-        className="flex flex-col px-4 lg:px-6"
-      >
-        <div className="aspect-video w-full flex-1 rounded-lg border border-dashed"></div>
       </TabsContent>
     </Tabs>
   )

@@ -5,9 +5,10 @@ import * as serveFns from "@/server/gas"
 import ModalObservation from "./Modal";
 
 
-async function getData(name: string): Promise<Payment[]> {
+async function getData(name: string, oferta:string): Promise<Payment[]> {
   try {
-    const data = await serveFns.filtrarEstudiantesPorNombre(name);
+    const data = await serveFns.filtrarEstudiantesPorNombre(name, oferta);
+    //console.log("Datos obtenidos:", data);
     
     // Asegúrate de que data es un arreglo
     if (typeof data === 'string') {
@@ -67,9 +68,10 @@ export default function TableSeguimiento({ nameA }: TableSeguimientoProps) {
   const [selectedObservation, setSelectedObservation] = useState<string | null>(null);
   const [numCelular, setNumCelular] = useState('');
   const [blockedData, setBlockedData] = useState<{matriculados:Set<string>; pagos:Set<string>} | null>(null);
+  const [selectedOferta, setSelectedOferta] = useState("ORDINARIO FORMAL COSTA");
   useEffect(() => {
     let isMounted = true;
-    getData(nameA).then((data) => {
+    getData(nameA, selectedOferta).then((data) => {
       if(isMounted){
         setData(data);        
       }
@@ -77,16 +79,16 @@ export default function TableSeguimiento({ nameA }: TableSeguimientoProps) {
       return () => {
         isMounted = false;
       };
-  }, [nameA]);
+  }, [nameA, selectedOferta]);
   
   const handleObservationChange = (observation: string, celular:string) => {
-    console.log("Test se envio");
+    //console.log("Test se envio");
     setSelectedObservation(observation);
     setNumCelular(celular);
     setOpen(true);
   };
   const handleChangeObservation = (x: string, text: string) => {
-    console.log('Cambiando observación:', x, text);
+    //console.log('Cambiando observación:', x, text);
     serveFns.retornarObservacion(x, text, nameA)
       .then(response => {
         setData(prevData => prevData.map(item => item.celular === x ? { ...item, observacion: text } : item));
@@ -119,10 +121,18 @@ export default function TableSeguimiento({ nameA }: TableSeguimientoProps) {
   
   const memoizedDataTable = useMemo(() => {
     if(!blockedData){
-      return <p>Cargando datos...</p>
+      return <p className="text-white">Cargando datos...</p>
     }
-    return <DataTable columns={columns(handleObservationChange, blockedData)} data={data} />;
-  }, [data, blockedData])
+    return (
+      <DataTable
+        key={selectedOferta} 
+        columns={columns(handleObservationChange, blockedData)} 
+        data={data} 
+        selectedOferta={selectedOferta}
+        setSelectedOferta={setSelectedOferta}
+        />
+      );
+  }, [data, blockedData, selectedOferta])
  
   return (
     <div>

@@ -36,12 +36,12 @@ export function checkLogin(username) {
       .checkLogin(username);
   })
 }
-export function filtrarEstudiantesPorNombre(nombreEstudiante){
+export function filtrarEstudiantesPorNombre(nombreEstudiante,ofertaFiltro){
   return new Promise((resolve, reject) => {
     google.script.run
       .withSuccessHandler(resolve)
       .withFailureHandler(reject)
-      .filtrarEstudiantesPorNombre(nombreEstudiante);
+      .filtrarEstudiantesPorNombre(nombreEstudiante, ofertaFiltro);
   })
 }
 export function getNameAsesor(username){
@@ -109,12 +109,12 @@ export function reinsertarProspecto(numP, asesor){
   })
 }
 
-export function filtrarEstudiantesMatriculadosPorNombre(nombreEstudiante){
+export function filtrarEstudiantesMatriculadosPorNombre(nombreEstudiante, ofertaSeleccionada){
   return new Promise((resolve, reject) => {
     google.script.run
       .withSuccessHandler(resolve)
       .withFailureHandler(reject)
-      .filtrarEstudiantesMatriculadosPorNombre(nombreEstudiante);
+      .filtrarEstudiantesMatriculadosPorNombre(nombreEstudiante, ofertaSeleccionada);
   })
 }
 export function generarCertificadoPorCedula(cedulaBuscada){

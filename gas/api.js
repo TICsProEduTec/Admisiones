@@ -93,79 +93,93 @@ function checkLogin(username) {
   return 'FALSE';
 }
 /*--------Enviar listado por idAsesora--------*/
-function filtrarEstudiantesPorNombre(nombreEstudiante) {
-  // Abre la hoja de cálculo activa
+function filtrarEstudiantesPorNombre(nombreEstudiante, ofertaFiltro) {
+   // Abre la hoja de cálculo activa
   var hoja = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("SEGUIMIENTO");
+  if (!hoja) {
+    Logger.log("La hoja 'SEGUIMIENTO' no existe.");
+    return JSON.stringify([]);
+  }
+
   // Obtiene todos los datos de la hoja
-  var rangoDatos = hoja.getDataRange();
-  var datos = rangoDatos.getValues();
+  var datos = hoja.getDataRange().getValues();
+
   // Crea un arreglo para almacenar los resultados filtrados
   var resultadosFiltrados = [];
+
   // Recorre los datos comenzando desde la segunda fila (suponiendo que la primera fila tiene encabezados)
-  for (var i = 2; i < datos.length; i++) {
-    // Compara el nombre en la primera columna (índice 0) con el nombre proporcionado
-    if (datos[i][8].toLowerCase() === nombreEstudiante.toLowerCase()) {
-      // Crea un objeto para cada resultado y lo añade al arreglo
+  for (var i = 1; i < datos.length; i++) {
+    var nombreEnFila = datos[i][8]; // columna I (índice 8)
+    var ofertaEnFila = datos[i][2]; // columna C (índice 2)
+
+    // Comparación flexible (ignorando mayúsculas/minúsculas y espacios)
+    if (
+      nombreEnFila.toLowerCase().trim() === nombreEstudiante.toLowerCase().trim() &&
+      ofertaEnFila.toLowerCase().trim() === ofertaFiltro.toLowerCase().trim()
+    ) {
+      // Crea un objeto para cada resultado
       var resultado = {
         nombreProspecto: datos[i][0],
-        fechaIngreso: datos[i][1],  
-        oferta: datos[i][2],   
+        fechaIngreso: datos[i][1],
+        oferta: datos[i][2],
         canalesDifusion: datos[i][4],
         numeroCedula: datos[i][5],
-        ciudad:datos[i][6],
-        celular:datos[i][7],
-        observacion:datos[i][10],
-        estado:datos[i][11],
+        ciudad: datos[i][6],
+        celular: datos[i][7],
+        observacion: datos[i][10],
+        estado: datos[i][11],
       };
       resultadosFiltrados.push(resultado);
     }
   }
+
   // Si no hay resultados, muestra un mensaje
   if (resultadosFiltrados.length === 0) {
-    Logger.log("No se encontraron estudiantes con el nombre: " + nombreEstudiante);
-  } 
+    Logger.log("No se encontraron estudiantes con el nombre '" + nombreEstudiante + "' y oferta '" + ofertaFiltro + "'.");
+  }
+
   // Retorna los resultados filtrados como un JSON string
   return JSON.stringify(resultadosFiltrados);
 }
 /*--------Enviar listado por idAsesora--------*/
-function filtrarEstudiantesMatriculadosPorNombre(nombreEstudiante) {
-  // Abre la hoja de cálculo activa
+function filtrarEstudiantesMatriculadosPorNombre(nombreEstudiante, ofertaSeleccionada) {
   var hoja = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("MATRICULADOS");
-  // Obtiene todos los datos de la hoja
   var rangoDatos = hoja.getDataRange();
   var datos = rangoDatos.getValues();
-  // Crea un arreglo para almacenar los resultados filtrados
+
   var resultadosFiltrados = [];
-  // Recorre los datos comenzando desde la segunda fila (suponiendo que la primera fila tiene encabezados)
+
   for (var i = 2; i < datos.length; i++) {
-    // Compara el nombre en la primera columna (índice 0) con el nombre proporcionado
-    if (datos[i][21].toLowerCase() === nombreEstudiante.toLowerCase()) {
-      // Crea un objeto para cada resultado y lo añade al arreglo
+    var nombreFila = datos[i][21].toLowerCase(); // columna 22
+    var ofertaFila = datos[i][2].toLowerCase();  // columna 3
+
+    // Compara ambos parámetros
+    if (nombreFila === nombreEstudiante.toLowerCase() && ofertaFila === ofertaSeleccionada.toLowerCase()) {
       var resultado = {
         marcaTempporal: datos[i][0],
         oferta: datos[i][2],  
         nombrEstudiante: datos[i][3],   
         numeroCedula: datos[i][4],
         curso: datos[i][6],
-        genero:datos[i][8],
-        nacionalidad:datos[i][9],
-        ciudad:datos[i][10],
-        direccion:datos[i][11],
-        nombrePadres:datos[i][12],
-        cedulaPadres:datos[i][13],
-        celularEstudiante:datos[i][14],
-        correo:datos[i][15],
-        parentesco:datos[i][16],
-        celularPadres:datos[i][20],
+        genero: datos[i][8],
+        nacionalidad: datos[i][9],
+        ciudad: datos[i][10],
+        direccion: datos[i][11],
+        nombrePadres: datos[i][12],
+        cedulaPadres: datos[i][13],
+        celularEstudiante: datos[i][14],
+        correo: datos[i][15],
+        parentesco: datos[i][16],
+        celularPadres: datos[i][20],
       };
       resultadosFiltrados.push(resultado);
     }
   }
-  // Si no hay resultados, muestra un mensaje
+
   if (resultadosFiltrados.length === 0) {
-    Logger.log("No se encontraron estudiantes con el nombre: " + nombreEstudiante);
-  } 
-  // Retorna los resultados filtrados como un JSON string
+    Logger.log("No se encontraron estudiantes con el nombre '" + nombreEstudiante + "' y la oferta '" + ofertaSeleccionada + "'");
+  }
+
   return JSON.stringify(resultadosFiltrados);
 }
 /*---Retornar el nombre de asesora---*/
