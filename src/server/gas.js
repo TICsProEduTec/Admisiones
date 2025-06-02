@@ -108,3 +108,29 @@ export function reinsertarProspecto(numP, asesor){
       .reinsertarProspecto(numP, asesor)
   })
 }
+
+export function filtrarEstudiantesMatriculadosPorNombre(nombreEstudiante){
+  return new Promise((resolve, reject) => {
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(reject)
+      .filtrarEstudiantesMatriculadosPorNombre(nombreEstudiante);
+  })
+}
+export function generarCertificadoPorCedula(cedulaBuscada){
+  return new Promise((resolve, reject) => {
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(reject)
+      .generarCertificadoPorCedula(cedulaBuscada);
+  })
+}
+
+export function generarCredencialesPorCedula(cedulaBuscada){
+  return new Promise((resolve, reject) => {
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(reject)
+      .generarCredencialesPorCedula(cedulaBuscada);
+  })
+}

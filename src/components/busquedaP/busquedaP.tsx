@@ -49,10 +49,17 @@ export function BusquedaP({
     }
   };
   return (
-    <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card className="overflow-hidden">
-        <CardContent className="grid p-0 md:grid-cols-2">
-          <form className="p-6 md:p-8" onSubmit={handleSubmit}>
+    <div className={cn("flex flex-col gap-6 w-full max-w-3xl mx-auto px-2 md:px-0", className)} {...props}>
+      <Card className="overflow-hidden w-full">
+        <CardContent className="grid grid-cols-1 md:grid-cols-2 p-0">
+          <div className="relative hidden bg-muted md:block min-h-[250px]">
+            <img
+              src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQthaOBmsypJGDFG6mSf5CTEqc96QCPuiiBcg&s"
+              alt="Image"
+              className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
+            />
+          </div>
+          <form className="p-4 sm:p-6 md:p-8 flex flex-col justify-center" onSubmit={handleSubmit}>
             <div className="flex flex-col gap-6">
               <div className="flex flex-col items-center text-center">
                 <h1 className="text-2xl font-bold">Búsqueda de Prospectos</h1>
@@ -79,19 +86,12 @@ export function BusquedaP({
               </div>
             </div>
           </form>
-          <div className="relative hidden bg-muted md:block">
-            <img
-              src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQthaOBmsypJGDFG6mSf5CTEqc96QCPuiiBcg&s"
-              alt="Image"
-              className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
-            />
-          </div>
         </CardContent>
       </Card>
       <div className="text-balance text-center text-xs text-muted-foreground [&_a]:underline [&_a]:underline-offset-4 hover:[&_a]:text-primary">
         © 2025 ProEduTec. Todos los derechos reservados.
       </div>
-      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
+      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} >
         <h2 className="text-lg font-bold">Resultado de la búsqueda</h2>
         {modalContent && !modalContent.error ? (
           modalContent.numP ?(

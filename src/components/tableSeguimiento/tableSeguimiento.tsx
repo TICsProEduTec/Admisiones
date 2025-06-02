@@ -4,6 +4,7 @@ import { DataTable } from "./data-table"
 import * as serveFns from "@/server/gas"
 import ModalObservation from "./Modal";
 
+
 async function getData(name: string): Promise<Payment[]> {
   try {
     const data = await serveFns.filtrarEstudiantesPorNombre(name);
@@ -125,9 +126,10 @@ export default function TableSeguimiento({ nameA }: TableSeguimientoProps) {
  
   return (
     <div>
-      <div>
-        <p>El siguiente listado son tus prospectos:</p>
+      <div className="flex flex-col items-center justify-center py-4 text-white">
+        <p><b>El siguiente listado son tus PROSPectos:</b></p>
       </div>
+      
       <div className="container mx-auto py-10">
         {memoizedDataTable}
       </div>

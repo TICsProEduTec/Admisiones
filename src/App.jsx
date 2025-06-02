@@ -6,15 +6,18 @@ import Login from "./pages/Login";
 import SeguimientoProspecto from "./pages/SeguimientoProspecto";
 import BusquedaProspecto from "./pages/BusquedaProspecto";
 import Dashboard from "./pages/Dashboard";
+import SeguimientoMatriculados from "./pages/SeguimientoMatriculados";
 
 function App() {
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<Home/>}/>
-        <Route path="/login" element={<Login/>}/>
+        {/*<Route path="/" element={<Home/>}/>*/}
+        <Route path="/" element={<Login/>}/>
         <Route path="/busquedaprospecto" element={<BusquedaProspecto/>}/>
         <Route path="/seguimientoprospectos" element={<SeguimientoProspecto/>}/>
+        <Route path="/seguimientomatriculados" element={<SeguimientoMatriculados/>}/>
+      
         <Route path="/dashboard" element={<Dashboard/>}/>
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>

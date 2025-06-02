@@ -76,6 +76,7 @@ nav ul li a:hover::after {
 /* App layout */
 .app-container {
   display: flex;
+  height: 100vh;
 }
 
 /* Sidebar width matches the width in navbar.css */
@@ -87,8 +88,9 @@ nav {
 .content {
   flex-grow: 1;
   padding: 20px;
-  margin-left: 250px; /* Same as the sidebar width */
   overflow-x: auto;
+  margin: 20px;
+  border-radius: 20px;
 }
 .bloqueoP{
   background-color: #8cbcda;

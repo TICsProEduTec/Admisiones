@@ -127,6 +127,47 @@ function filtrarEstudiantesPorNombre(nombreEstudiante) {
   // Retorna los resultados filtrados como un JSON string
   return JSON.stringify(resultadosFiltrados);
 }
+/*--------Enviar listado por idAsesora--------*/
+function filtrarEstudiantesMatriculadosPorNombre(nombreEstudiante) {
+  // Abre la hoja de cálculo activa
+  var hoja = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("MATRICULADOS");
+  // Obtiene todos los datos de la hoja
+  var rangoDatos = hoja.getDataRange();
+  var datos = rangoDatos.getValues();
+  // Crea un arreglo para almacenar los resultados filtrados
+  var resultadosFiltrados = [];
+  // Recorre los datos comenzando desde la segunda fila (suponiendo que la primera fila tiene encabezados)
+  for (var i = 2; i < datos.length; i++) {
+    // Compara el nombre en la primera columna (índice 0) con el nombre proporcionado
+    if (datos[i][21].toLowerCase() === nombreEstudiante.toLowerCase()) {
+      // Crea un objeto para cada resultado y lo añade al arreglo
+      var resultado = {
+        marcaTempporal: datos[i][0],
+        oferta: datos[i][2],  
+        nombrEstudiante: datos[i][3],   
+        numeroCedula: datos[i][4],
+        curso: datos[i][6],
+        genero:datos[i][8],
+        nacionalidad:datos[i][9],
+        ciudad:datos[i][10],
+        direccion:datos[i][11],
+        nombrePadres:datos[i][12],
+        cedulaPadres:datos[i][13],
+        celularEstudiante:datos[i][14],
+        correo:datos[i][15],
+        parentesco:datos[i][16],
+        celularPadres:datos[i][20],
+      };
+      resultadosFiltrados.push(resultado);
+    }
+  }
+  // Si no hay resultados, muestra un mensaje
+  if (resultadosFiltrados.length === 0) {
+    Logger.log("No se encontraron estudiantes con el nombre: " + nombreEstudiante);
+  } 
+  // Retorna los resultados filtrados como un JSON string
+  return JSON.stringify(resultadosFiltrados);
+}
 /*---Retornar el nombre de asesora---*/
 function getNameAsesor(username) {
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('CREDENCIALES');
@@ -365,4 +406,184 @@ function reinsertarProspecto(numP, asesor) {
   } finally {
     lock.releaseLock();
   }
+}
+/*Envio de pdf a correo */
+function generarCertificadoPorCedula(cedulaBuscada) {
+  const hoja = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("MATRICULADOS");
+  const datos = hoja.getRange(2, 1, hoja.getLastRow() - 1, hoja.getLastColumn()).getValues();
+
+  const idPlantilla = '1gll1eYOnqwbwd8t_HYdOid6VuBVSsGo3OAR_-7lRohI'; // Reemplaza con el ID de tu plantilla
+  const carpetaDestino = DriveApp.getFolderById('110zJiCa2ACGw_2sdTpNsBIOIyAaC4Fpu'); // Reemplaza con ID de tu carpeta
+
+  // Buscar fila por cédula
+  const filaEncontrada = datos.find(fila => fila[4].toString().trim() === cedulaBuscada.toString().trim()); // Columna D → índice 3
+
+  if (!filaEncontrada) {
+    return 'Estudiante no encontrado';
+  }
+  // Extraer datos
+  const nombreEst = filaEncontrada[3];  // Columna C
+  const cedulaEst = filaEncontrada[4];  // Columna D
+  const curso = filaEncontrada[6];      // Columna F
+  const fecha = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd"); // Fecha actual
+  const nombreRep = filaEncontrada[12]; // Columna L
+  const correoRep = filaEncontrada[15]; // Columna P
+  const cedulaRep = filaEncontrada[13]; // Columna M
+  //Formato de fecha
+  if (!fecha) return "";
+  const meses = [
+      "enero", "febrero", "marzo", "abril", "mayo", "junio",
+      "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
+  ];
+  const [anio, mes, dia] = fecha.split("-");
+  if (!anio || !mes || !dia) return fecha;
+  const fechaCompleta = `${dia} de ${meses[parseInt(mes, 10) - 1]} de ${anio}`;
+  //Curso en formato para el documento
+  const cursoDoc = (curso === "OCTAVO DE BÁSICA") ? "8vo AÑO DE EDUCACIÓN GENERAL BÁSICA SUPERIOR" :
+                  (curso === "NOVENO DE BÁSICA") ? "9no AÑO DE EDUCACIÓN GENERAL BÁSICA SUPERIOR" :
+                  (curso === "DÉCIMO DE BÁSICA") ? "10mo AÑO DE EDUCACIÓN GENERAL BÁSICA SUPERIOR" :
+                  (curso === "PRIMERO DE BACHILLERATO") ? "1ro AÑO DE BACHILLERATO" :
+                  (curso === "SEGUNDO DE BACHILLERATO") ? "2do AÑO DE BACHILLERATO" :
+                  (curso === "TERCERO DE BACHILLERATO") ? "3er AÑO DE BACHILLERATO" : curso;  
+
+
+
+  // Crear copia de la plantilla
+  const copia = DriveApp.getFileById(idPlantilla).makeCopy(`Certificado - ${nombreEst}`, carpetaDestino);
+  const doc = DocumentApp.openById(copia.getId());
+  const cuerpo = doc.getBody();
+
+  // Reemplazar campos en la plantilla
+  cuerpo.replaceText('{{nombre_estudiante}}', nombreEst);
+  cuerpo.replaceText('{{cedula}}', cedulaEst);
+  cuerpo.replaceText('{{curso}}', cursoDoc);
+  cuerpo.replaceText('{{fecha}}', fechaCompleta);
+  cuerpo.replaceText('{{nombre_representante}}', nombreRep);
+  cuerpo.replaceText('{{cedula_representante}}', cedulaRep);
+
+  doc.saveAndClose();
+
+  // Convertir el documento a PDF
+  const archivoPDF = DriveApp.getFileById(copia.getId()).getAs(MimeType.PDF);
+
+  // Contenido HTML del correo
+  const asunto = "Certificado de Matrícula - Unidad Educativa Virtual Rafael Galeth";
+  const htmlMensaje = `
+    <div style="font-family: Arial, sans-serif; padding: 20px; color: #333;">
+      <div style="text-align: center;">
+        <img src="https://colegiopceirafaelgaleth.com/pluginfile.php/1/theme_scholastica/customlogo/1747513975/LOGOTIPO-UNIDAD-EDUCATIVA-RAFAEL-GALETH_3.png" alt="PCEI Rafael Galeth" style="max-height: 100px;"><br>
+        <h2 style="color: #004080;">Unidad Educativa Virtual Rafael Galeth</h2>
+        <h3 style="color: #555;">Certificado de Matrícula</h3>
+      </div>
+      <p>Estimado/a <strong>${nombreRep}</strong>,</p>
+      <p>Adjunto a este correo encontrará el <strong>certificado de matrícula</strong> correspondiente al estudiante <strong>${nombreEst}</strong>, con número de cédula <strong>${cedulaEst}</strong>, matriculado en el curso <strong>${curso}</strong>.</p>
+      <p>Este documento ha sido emitido oficialmente por nuestra institución y tiene validez para fines administrativos y académicos.</p>
+      <p>Si tiene alguna pregunta, no dude en contactarnos.</p>
+      <br>
+      <p style="color: #888;">Atentamente,</p>
+      <p><strong>Dirección Académica</strong><br>PCEI Rafael Galeth</p>
+      <hr>
+      <small style="color: #aaa;">Este correo fue generado automáticamente. Por favor, no responda a este mensaje.</small>
+    </div>
+  `;
+
+  // Enviar correo con archivo adjunto
+  MailApp.sendEmail({
+    to: correoRep,
+    subject: asunto,
+    htmlBody: htmlMensaje,
+    attachments: [archivoPDF],
+    name: "Unidad Educativa Rafael Galeth"
+  });
+
+  return 'Se genero el certificado';
+}
+/*Envio de credenciales a correo */
+function generarCredencialesPorCedula(cedulaBuscada) {
+  const hoja = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("MATRICULADOS");
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("SECRETARIA")
+  const datos = hoja.getRange(2, 1, hoja.getLastRow() - 1, hoja.getLastColumn()).getValues();
+  const datos2  = sheet.getRange(2, 1, sheet.getLastRow() - 1, sheet.getLastColumn()).getValues();
+
+  const idPlantilla = '1zFpBxBMPW1EOBkNoiSjAcnZinLd7ZyMrdXK753UL0a0'; 
+  const carpetaDestino = DriveApp.getFolderById('14b8nGRcj818-a6zm1x2oMnDNn3-BMytn'); // Reemplaza con ID de tu carpeta
+
+  // Buscar fila por cédula
+  const filaEncontrada = datos.find(fila => fila[4].toString().trim() === cedulaBuscada.toString().trim()); // Columna D → índice 3
+  const filaEncontrada2 = datos2.find(fila => fila[5].toString().trim() === cedulaBuscada.toString().trim()); // Columna D → índice 3
+
+  if (!filaEncontrada) {
+    return 'Estudiante no encontrado';
+  }
+  if(!filaEncontrada2){
+    return 'Estudiante no encontrado';
+  }
+  
+  // Extraer datos
+  const nombreEst = filaEncontrada[3];  // Columna C
+  const cedulaEst = filaEncontrada[4];  // Columna D
+  const curso = filaEncontrada[6];      // Columna F
+  const nombreRep = filaEncontrada[12]; // Columna L
+  const correoRep = filaEncontrada[15]; // Columna P
+  const correoInstitucional = filaEncontrada2[8]; // Columna F
+  const contrasena = filaEncontrada2[9]; // Columna G
+
+  const cursoDoc = (curso === "OCTAVO DE BÁSICA") ? "8vo AÑO DE EDUCACIÓN GENERAL BÁSICA SUPERIOR" :
+                  (curso === "NOVENO DE BÁSICA") ? "9no AÑO DE EDUCACIÓN GENERAL BÁSICA SUPERIOR" :
+                  (curso === "DÉCIMO DE BÁSICA") ? "10mo AÑO DE EDUCACIÓN GENERAL BÁSICA SUPERIOR" :
+                  (curso === "PRIMERO DE BACHILLERATO") ? "1ro AÑO DE BACHILLERATO" :
+                  (curso === "SEGUNDO DE BACHILLERATO") ? "2do AÑO DE BACHILLERATO" :
+                  (curso === "TERCERO DE BACHILLERATO") ? "3er AÑO DE BACHILLERATO" : curso;
+
+  // Crear copia de la plantilla
+  const copia = DriveApp.getFileById(idPlantilla).makeCopy(`Certificado - ${nombreEst}`, carpetaDestino);
+  const doc = DocumentApp.openById(copia.getId());
+  const cuerpo = doc.getBody();
+
+  // Reemplazar campos en la plantilla
+  cuerpo.replaceText('{{nombre_estudiante}}', nombreEst);
+  cuerpo.replaceText('{{cedula}}', cedulaEst);
+  cuerpo.replaceText('{{curso}}', cursoDoc);
+  cuerpo.replaceText('{{nombre_representante}}', nombreRep);
+  cuerpo.replaceText('{{correoInstitucional}}', correoInstitucional);
+  cuerpo.replaceText('{{contrasenaInstitucional}}', contrasena);
+  //
+
+
+  doc.saveAndClose();
+
+  // Convertir el documento a PDF
+  const archivoPDF = DriveApp.getFileById(copia.getId()).getAs(MimeType.PDF);
+
+  // Contenido HTML del correo
+  const asunto = "Credenciales de acceso a Plataforma - Unidad Educativa Virtual Rafael Galeth";
+  const htmlMensaje = `
+    <div style="font-family: Arial, sans-serif; padding: 20px; color: #333;">
+      <div style="text-align: center;">
+        <img src="https://colegiopceirafaelgaleth.com/pluginfile.php/1/theme_scholastica/customlogo/1747513975/LOGOTIPO-UNIDAD-EDUCATIVA-RAFAEL-GALETH_3.png" alt="PCEI Rafael Galeth" style="max-height: 100px;"><br>
+        <h2 style="color: #004080;">Unidad Educativa Virtual Rafael Galeth</h2>
+        <h3 style="color: #555;">Credenciales de acceso a plataforma</h3>
+      </div>
+      <p>Estimado/a <strong>${nombreRep}</strong>,</p>
+      <p>Adjunto a este correo encontrará el documento de <strong>acceso a la plataforma</strong> correspondiente al estudiante <strong>${nombreEst}</strong>, con número de cédula <strong>${cedulaEst}</strong>, matriculado en el curso <strong>${curso}</strong>.</p>
+      <p>Este documento ha sido emitido oficialmente por nuestra institución y tiene validez para fines administrativos y académicos.</p>
+      <p>Si tiene alguna pregunta, no dude en contactarnos.</p>
+      <br>
+      <p style="color: #888;">Atentamente,</p>
+      <p><strong>Dirección Académica</strong><br>PCEI Rafael Galeth</p>
+      <hr>
+      <small style="color: #aaa;">Este correo fue generado automáticamente. Por favor, no responda a este mensaje.</small>
+    </div>
+  `;
+
+  // Enviar correo con archivo adjunto
+  MailApp.sendEmail({
+    to: correoRep,
+    subject: asunto,
+    htmlBody: htmlMensaje,
+    attachments: [archivoPDF],
+    name: "Unidad Educativa Rafael Galeth"
+  });
+
+  return 'Se genero el certificado';
 }

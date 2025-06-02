@@ -137,33 +137,34 @@ export const columns = (handleObservationChange: (observation: string, celular: 
             id: "actions",
             cell: ({ row }) => {
             const payment = row.original
-            const [timeLeft, setTimeLeft] = useState(calculateTimeLeft(new Date(new Date(payment.fechaIngreso).getTime() + 7 * 24 * 60 * 60 * 1000)));
-            const [estado, setEstado] = useState(timeLeft.total <= 0 ? "PERDIDO" : payment.estado);
-            useEffect(() => {
-                if (estado === "PERDIDO") return; // Si ya está perdido, no iniciar el temporizador.
-            
-                const timer = setInterval(() => {
-                    const newTimeLeft = calculateTimeLeft(
-                        new Date(new Date(payment.fechaIngreso).getTime() + 7 * 24 * 60 * 60 * 1000)
-                    );
-            
-                    setTimeLeft(newTimeLeft);
-                    if (newTimeLeft.days <= 0 && newTimeLeft.hours <= 0 && newTimeLeft.minutes <= 0 && newTimeLeft.seconds <= 0 && newTimeLeft.seconds <= 0) {
-                        clearInterval(timer);
-                        setEstado("PERDIDO");
+            /*
+                const [timeLeft, setTimeLeft] = useState(calculateTimeLeft(new Date(new Date(payment.fechaIngreso).getTime() + 7 * 24 * 60 * 60 * 1000)));
+                const [estado, setEstado] = useState(timeLeft.total <= 0 ? "PERDIDO" : payment.estado);
+                useEffect(() => {
+                    if (estado === "PERDIDO") return; // Si ya está perdido, no iniciar el temporizador.
+                
+                    const timer = setInterval(() => {
+                        const newTimeLeft = calculateTimeLeft(
+                            new Date(new Date(payment.fechaIngreso).getTime() + 7 * 24 * 60 * 60 * 1000)
+                        );
+                
+                        setTimeLeft(newTimeLeft);
+                        if (newTimeLeft.days <= 0 && newTimeLeft.hours <= 0 && newTimeLeft.minutes <= 0 && newTimeLeft.seconds <= 0 && newTimeLeft.seconds <= 0) {
+                            clearInterval(timer);
+                            setEstado("PERDIDO");
+                        }
+                    }, 1000);
+                
+                    return () => clearInterval(timer);
+                }, [estado]);
+                
+                useEffect(() => {
+                    if (estado === "PERDIDO" && payment.estado === "PENDIENTE") {
+                        console.log(payment.celular) 
+                        updateEstadoToPerdido(payment.celular, estado);
                     }
-                }, 1000);
-            
-                return () => clearInterval(timer);
-            }, [estado]);
-            
-            useEffect(() => {
-                if (estado === "PERDIDO" && payment.estado === "PENDIENTE") {
-                    console.log(payment.celular) 
-                    updateEstadoToPerdido(payment.celular, estado);
-                }
-            }, [estado]);
-            
+                }, [estado]);
+            */
             
             return (
                 <DropdownMenu>
@@ -173,11 +174,8 @@ export const columns = (handleObservationChange: (observation: string, celular: 
                         <MoreHorizontal className="h-4 w-4" />
                         </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="bg-white shadow-lg rounded-md p-4">
-                        <DropdownMenuLabel className="flex justify-center items-center text-center font-bold ">Caduca en:</DropdownMenuLabel>
-                        <DropdownMenuItem className="cursor-default text-center">
-                                {timeLeft.days}d {timeLeft.hours}h {timeLeft.minutes}m {timeLeft.seconds}s
-                        </DropdownMenuItem>
+                    <DropdownMenuContent align="end" className="bg-white shadow-lg rounded-md p-4 text-black">
+                        {/*<DropdownMenuLabel className="flex justify-center items-center text-center font-bold ">Caduca en:</DropdownMenuLabel><DropdownMenuItem className="cursor-default text-center">{timeLeft.days}d {timeLeft.hours}h {timeLeft.minutes}m {timeLeft.seconds}s</DropdownMenuItem>*/}
                         <DropdownMenuLabel className="flex justify-center items-center text-center font-bold ">Acciones</DropdownMenuLabel>
                         <DropdownMenuItem
                         onClick={() => handleObservationChange(payment.observacion, payment.celular)}
