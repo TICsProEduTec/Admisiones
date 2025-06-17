@@ -601,3 +601,72 @@ function generarCredencialesPorCedula(cedulaBuscada) {
 
   return 'Se genero el certificado';
 }
+/*Verificacion de antiguo y nuevo en pcei */
+function verificarCedulaYRegistrar(cedulaBuscada, name) {
+  const hojaOrigen = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("PCEI");
+
+  // Obtener desde columna 7 (G) hasta columna 47 (AU) → total 41 columnas
+  const datos = hojaOrigen.getRange(2, 7, hojaOrigen.getLastRow() - 1, 47).getValues();
+
+  // Construir array de objetos incluyendo celular (índice 0 = col G, 2 = col I, 40 = col 47)
+  const listaCedulas = datos
+    .map(fila => ({
+      cedula: fila[0].toString().trim(),
+      nombre: fila[2],
+      celular: fila[40]
+    }))
+    .filter(obj => obj.cedula !== '');
+
+  // Ordenar por cédula de mayor a menor
+  listaCedulas.sort((a, b) => b.cedula.localeCompare(a.cedula));
+
+  // Búsqueda binaria
+  let izquierda = 0;
+  let derecha = listaCedulas.length - 1;
+  const cedulaStr = cedulaBuscada.toString().trim();
+
+  while (izquierda <= derecha) {
+    const medio = Math.floor((izquierda + derecha) / 2);
+    const actual = listaCedulas[medio].cedula;
+
+    if (actual === cedulaStr) {
+      const hojaDestinoId = '1BaOC7__rNmVxzbbd3QgyEUzWNx2dvoQcRaMHF5mm4sA';
+      const hojaDestino = SpreadsheetApp.openById(hojaDestinoId).getSheetByName("Respuestas de formulario 1");
+
+      const hojaDestinoId2 = '1Ffby_gFsWWOwj2PUtNKo3UMO7ysVDtwvNl7uoosiZLM';
+      const hojaDestino2 = SpreadsheetApp.openById(hojaDestinoId2).getSheetByName("Respuestas de formulario 1");
+
+      const ultimaFila = hojaDestino.getLastRow() + 1;
+      const ultimaFila2 = hojaDestino2.getLastRow() + 1;
+
+      const fechaActual = new Date();
+
+      // Hoja 1
+      hojaDestino.getRange(ultimaFila, 5).setValue(listaCedulas[medio].cedula); // Columna E
+      hojaDestino.getRange(ultimaFila, 9).setValue(listaCedulas[medio].nombre); // Columna I
+
+      // Hoja 2
+      hojaDestino2.getRange(ultimaFila2, 1).setValue(fechaActual);
+      hojaDestino2.getRange(ultimaFila2, 2).setValue("INTENSIVO VIRTUAL");
+      hojaDestino2.getRange(ultimaFila2, 3).setValue("INTENSIVO VIRTUAL");
+      hojaDestino2.getRange(ultimaFila2, 4).setValue(listaCedulas[medio].nombre);
+      hojaDestino2.getRange(ultimaFila2, 5).setValue(listaCedulas[medio].cedula); // Se corregía aquí (antes sobrescribía en la col 2)
+      hojaDestino2.getRange(ultimaFila2, 15).setValue(listaCedulas[medio].celular); // Añadido el celular
+      hojaDestino2.getRange(ultimaFila2, 22).setValue(name); // Añadido el celular
+      
+
+      Logger.log("Se encontró y se envió a secretaria");
+
+      return true;
+    } else if (cedulaStr < actual) {
+      izquierda = medio + 1;
+    } else {
+      derecha = medio - 1;
+    }
+  }
+
+  Logger.log("No se encontró");
+  return false;
+}
+
+

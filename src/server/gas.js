@@ -134,3 +134,11 @@ export function generarCredencialesPorCedula(cedulaBuscada){
       .generarCredencialesPorCedula(cedulaBuscada);
   })
 }
+export function verificarCedulaYRegistrar(cedulaBuscada, name){
+  return new Promise((resolve,reject) => {
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(reject)
+      .verificarCedulaYRegistrar(cedulaBuscada,name)
+  })
+}

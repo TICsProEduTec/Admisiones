@@ -67,9 +67,23 @@ const updateEstadoToPerdido = async (celular: string, estado: string) => {
 };
 
 
-export const columns = (handleObservationChange: (observation: string, celular: string) => void, blockedData: { matriculados: Set<string>; pagos: Set<string> }): ColumnDef<Payment>[] => {
+export const columns = (handleObservationChange: (observation: string, celular: string) => void, blockedData: { matriculados: Set<string>; pagos: Set<string> }, selectedOferta, nameA:string): ColumnDef<Payment>[] => {
     if(!blockedData){
         return [];
+    }
+    let url;
+    if(selectedOferta == "INTENSIVO VIRTUAL"){
+        url="https://forms.gle/eQmtX2AWem7EYN1g9";
+    }else{
+        url="https://forms.gle/cy1AoB6miWMFet418";
+    }
+    const handleClickVerificacion = async (numeroCedula: string): Promise<boolean> => {
+        try {
+            return await serveFns.verificarCedulaYRegistrar(numeroCedula, nameA);
+        } catch (error) {
+            console.error(error);
+            return false;
+        }
     }
     return [
         {accessorKey: "nombreProspecto", header: "Nombre del Prospecto"},
@@ -93,12 +107,29 @@ export const columns = (handleObservationChange: (observation: string, celular: 
             accessorKey: "formulario1",
             header:"F. Matricula",
             cell: ({ row }) => {
+                const numeroCedula = row.original.numeroCedula;
                 var isBlocked = blockedData.matriculados.has(String(row.original.celular));
                 if(row.original.estado === "PERDIDO"){
                     isBlocked = true;
                 }
+
+                // Handler asíncrono para el click
+                const handleClick = async (e: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => {
+                    e.preventDefault();
+                    const verificado = await handleClickVerificacion(numeroCedula);
+                    if (verificado == false) {
+                        window.open(url, "_blank");
+                    }
+                    // Si verificado es true, NO hace nada (bloquea el acceso)
+                };
+
                 return (
-                    <a href="https://forms.gle/cy1AoB6miWMFet418" className={isBlocked ? `bloqueoM` : "habilitadoM"} target="_blank" rel="noopener noreferrer">
+                    <a 
+                        href={url}
+                        className={isBlocked ? `bloqueoM` : "habilitadoM"} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        onClick={handleClick}>
                         <button className="color-white">
                             <FaIdCardAlt color="white" size={20} />
                         </button>

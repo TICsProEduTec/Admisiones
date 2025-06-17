@@ -126,7 +126,7 @@ export default function TableSeguimiento({ nameA }: TableSeguimientoProps) {
     return (
       <DataTable
         key={selectedOferta} 
-        columns={columns(handleObservationChange, blockedData)} 
+        columns={columns(handleObservationChange, blockedData,selectedOferta, nameA)} 
         data={data} 
         selectedOferta={selectedOferta}
         setSelectedOferta={setSelectedOferta}
