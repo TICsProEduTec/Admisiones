@@ -3,6 +3,11 @@ import { Link } from "react-router-dom";
 import BusquedaProspecto from "./BusquedaProspecto";
 import SeguimientoProspecto from "./SeguimientoProspecto";
 import SeguimientoMatriculados from "./SeguimientoMatriculados";
+import FormularioCosta from "@/app/formularios/formularioMatriculas/COSTA/page";
+import FormularioPCEI from "@/app/formularios/formularioMatriculas/PCEI/page";
+import FormularioSierra from "@/app/formularios/formularioMatriculas/SIERRA/page";
+import FormularioPagos from "@/app/formularios/formalarioPagos/page";
+import FormularioRegistro from "@/app/formularios/formularioRegistro/page";
 import { useLocation } from "react-router-dom";
 import * as serveFns from "@/server/gas";
 import {
@@ -47,6 +52,36 @@ const data = {
       url: '#',
       icon: BarChartIcon,
       contentKey: 'SeguimientoMatriculados',
+    },
+    {
+      title:'Formulario Pagos',
+      url:"#",
+      icon: BarChartIcon,
+      contentKey: 'FormularioPagos',
+    },
+    {
+      title:'Formulario M-Costa',
+      url:"#",
+      icon: BarChartIcon,
+      contentKey: 'FormularioCosta',
+    },
+    {
+      title:'Formulario M-PCEI',
+      url:"#",
+      icon: BarChartIcon,
+      contentKey: 'FormularioPCEI',
+    },
+    {
+      title:'Formulario M-Sierra',
+      url:"#",
+      icon: BarChartIcon,
+      contentKey: 'FormularioSierra',
+    },
+    {
+      title:'Formulario Registro P.',
+      url:"#",
+      icon: BarChartIcon,
+      contentKey: 'FormularioRegistro',
     },
   ],
   navClouds: [
@@ -367,6 +402,11 @@ export default function Dashboard({ className, ...props }: { className?: string;
                 {currentContent === "BusquedaProspecto" && <BusquedaProspecto nameAsesor={nameUser} />}
                 {currentContent === "SeguimientoProspecto" && <SeguimientoProspecto nameAsesor={nameUser}/>}
                 {currentContent === "SeguimientoMatriculados" && <SeguimientoMatriculados nameAsesor={nameUser}/>}
+                {currentContent === "FormularioRegistro" && <FormularioRegistro />}
+                {currentContent === "FormularioPagos" && <FormularioPagos />}
+                {currentContent === "FormularioSierra" && <FormularioSierra/>}
+                {currentContent === "FormularioPCEI" && <FormularioPCEI/>}
+                {currentContent === "FormularioCosta" && <FormularioCosta/>}
             </div>
         </div>
     );
