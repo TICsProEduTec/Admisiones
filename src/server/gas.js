@@ -142,3 +142,83 @@ export function verificarCedulaYRegistrar(cedulaBuscada, name){
       .verificarCedulaYRegistrar(cedulaBuscada,name)
   })
 }
+export function verificarCedulaYRegistrarSierra(cedulaBuscada, name){
+  return new Promise((resolve,reject) => {
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(reject)
+      .verificarCedulaYRegistrarSierra(cedulaBuscada,name)
+  })
+}
+export function sendDataFormPCEI(data){
+  return new Promise((resolve, reject) => {
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(reject)
+      .sendDataFormPCEI(data);
+  })
+}
+export function subirImagenYObtenerUrl(nombreArchivo, blob){
+  return new Promise((resolve, reject) => {
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(reject)
+      .subirImagenYObtenerUrl(nombreArchivo, blob);
+  })
+}
+export function subirImagenDesdeBase64(nombreArchivo, base64Data){
+  return new Promise((resolve, reject) => {
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(reject)
+      .subirImagenDesdeBase64(nombreArchivo, base64Data);
+  })
+}
+export function obtenerEstudiantesPorCursoYPeriodo(nombreCurso, nombrePeriodo,institucion) {
+  return new Promise((resolve, reject) => {
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(reject)
+      .obtenerEstudiantesPorCursoYPeriodo(nombreCurso, nombrePeriodo, institucion);
+  });
+}
+export function sendDataFormComprobantes(data){
+  return new Promise((resolve, reject) => {
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(reject)
+      .sendDataFormComprobantes(data);
+  });
+}
+export function verificarCedulaExistente(institucion, periodo, cedulaBuscada){
+  return new Promise((resolve, reject) => {
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(reject)
+      .verificarCedulaExistente(institucion, periodo, cedulaBuscada);
+  });
+}
+export function sendDataFormRegistroP(data){
+  return new Promise((resolve, reject)=> {
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(reject)
+      .sendDataFormRegistroP(data);
+  })
+}
+export function sendDataFormOrdinario(data){
+  return new Promise((resolve, reject)=> {
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(reject)
+      .sendDataFormOrdinario(data);
+  })
+}
+export function sendChangedData(nombreProspecto, ofertaP,canalesDifusionP, numeroCedulaP, ciudadP, numCelular,nivelInteres){
+  return new Promise((resolve, reject)=>{
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(reject)
+      .sendChangedData(nombreProspecto, ofertaP,canalesDifusionP, numeroCedulaP, ciudadP, numCelular,nivelInteres);
+  })
+}

@@ -11,7 +11,6 @@ import FormularioPagos from "./app/formularios/formalarioPagos/page";
 import FormularioRegistro from "./app/formularios/formularioRegistro/page";
 import FormularioCosta from "./app/formularios/formularioMatriculas/COSTA/page";
 import FormularioPCEI from "./app/formularios/formularioMatriculas/PCEI/page";
-import FormularioSierra from "./app/formularios/formularioMatriculas/SIERRA/page";
 
 function App() {
   return (
@@ -27,7 +26,6 @@ function App() {
         <Route path="/formularioregistro" element={<FormularioRegistro/>}/>
         <Route path="/formulariocosta" element={<FormularioCosta/>}/>
         <Route path="/formulariopcei" element={<FormularioPCEI/>}/>
-        <Route path="/formulariosierra" element={<FormularioSierra/>}/>
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
     </Router>

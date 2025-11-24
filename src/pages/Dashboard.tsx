@@ -52,37 +52,7 @@ const data = {
       url: '#',
       icon: BarChartIcon,
       contentKey: 'SeguimientoMatriculados',
-    },
-    {
-      title:'Formulario Pagos',
-      url:"#",
-      icon: BarChartIcon,
-      contentKey: 'FormularioPagos',
-    },
-    {
-      title:'Formulario M-Costa',
-      url:"#",
-      icon: BarChartIcon,
-      contentKey: 'FormularioCosta',
-    },
-    {
-      title:'Formulario M-PCEI',
-      url:"#",
-      icon: BarChartIcon,
-      contentKey: 'FormularioPCEI',
-    },
-    {
-      title:'Formulario M-Sierra',
-      url:"#",
-      icon: BarChartIcon,
-      contentKey: 'FormularioSierra',
-    },
-    {
-      title:'Formulario Registro P.',
-      url:"#",
-      icon: BarChartIcon,
-      contentKey: 'FormularioRegistro',
-    },
+    }
   ],
   navClouds: [
     {
@@ -146,8 +116,8 @@ const data = {
   ],
   documents: [
     {
-      name: 'Reportes',
-      url: '#',
+      name: 'F. Pensiones',
+      url: 'https://forms.gle/qwdv75bUa8Jd3viZ8',
       icon: ClipboardListIcon,
     },
   ],
@@ -220,6 +190,8 @@ interface DocumentItemProps {
 const NavDocumentItem: React.FC<DocumentItemProps> = ({ item }) => (
   <li className="hover:bg-gray-800 rounded-md">
     <a
+      target="_blank"
+      rel="noopener noreferrer"
       href={item.url}
       className="flex items-center p-2 text-sm text-gray-400 hover:text-gray-300"
     >
@@ -241,7 +213,7 @@ interface NavDocumentProps {
 const NavDocuments: React.FC<NavDocumentProps> = ({ items }) => (
   <div className="px-2 py-4">
     <h6 className="mb-2 px-1 text-xs font-semibold uppercase text-gray-500">
-      Proximamente
+      Otras funciones
     </h6>
     <ul>
       {items.map((item) => (
@@ -402,11 +374,6 @@ export default function Dashboard({ className, ...props }: { className?: string;
                 {currentContent === "BusquedaProspecto" && <BusquedaProspecto nameAsesor={nameUser} />}
                 {currentContent === "SeguimientoProspecto" && <SeguimientoProspecto nameAsesor={nameUser}/>}
                 {currentContent === "SeguimientoMatriculados" && <SeguimientoMatriculados nameAsesor={nameUser}/>}
-                {currentContent === "FormularioRegistro" && <FormularioRegistro />}
-                {currentContent === "FormularioPagos" && <FormularioPagos />}
-                {currentContent === "FormularioSierra" && <FormularioSierra/>}
-                {currentContent === "FormularioPCEI" && <FormularioPCEI/>}
-                {currentContent === "FormularioCosta" && <FormularioCosta/>}
             </div>
         </div>
     );

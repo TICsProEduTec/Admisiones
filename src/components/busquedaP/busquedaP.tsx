@@ -6,6 +6,10 @@ import { Label } from "@/components/ui/label"
 import * as serveFns from "@/server/gas"
 import { useState } from "react"
 import Modal from "./Modal";
+import { useNavigate } from "react-router-dom"
+//Implementacion de react-phone-input-2
+import PhoneInput from 'react-phone-input-2';
+import 'react-phone-input-2/lib/style.css';
 
 interface BusquedaProps{
   nameA:string;
@@ -16,10 +20,13 @@ export function BusquedaP({
   nameA,
   ...props
 }: React.ComponentProps<"div"> & BusquedaProps) {
+  const navigate = useNavigate();
   const [num, setNum] = useState<string>("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalContent, setModalContent] = useState<{ numP?: string; nomA?: string; fecha?: string;  estado?:string; error?: string }>({});
-
+  const handleButtonNavigate = (path:string, numeroCelular:string): void => {
+    navigate(path, { state: {numeroCelular}});
+  }
   const handleSubmitNumP = async (num: string) => {
     try {
       const data = await serveFns.verificacionNum(num);
@@ -27,6 +34,7 @@ export function BusquedaP({
       setModalContent(parsedData);
       setIsModalOpen(true);
     } catch (error) {
+      console.log(num);
       console.error(error);
       setModalContent({error: "Error debes ingresar el prefijo 593"});
       setIsModalOpen(true);
@@ -69,13 +77,12 @@ export function BusquedaP({
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="email">Número de celular</Label>
-                <Input
-                  id="number"
-                  type="number"
-                  placeholder="593995875130"
+                {/*Implementación de react-phone-input-2*/}
+                <PhoneInput
+                  country={'ec'}
                   value={num}
-                  onChange={(e) => setNum(e.target.value)}
-                  required
+                  onChange={setNum}
+                  enableAreaCodes={true}
                 />
               </div>
               <Button type="submit" className="w-full">
@@ -119,7 +126,15 @@ export function BusquedaP({
             <div className="mt-4">
               <p className="text-center"><strong>Este numero no esta prospectado🤩</strong></p>
               <p className="text-center">Por favor ingresa al siguiente formulario para registrarlo😎</p>
-              <a href="https://docs.google.com/forms/d/e/1FAIpQLSf9_LaE-X_oZDXAK6ODO9-koqhbZDLnjq_avVVzTKu9oUUl1w/viewform" target="_blank" rel="noopener noreferrer">
+              <a 
+                //href="https://docs.google.com/forms/d/e/1FAIpQLSf9_LaE-X_oZDXAK6ODO9-koqhbZDLnjq_avVVzTKu9oUUl1w/viewform" 
+                //target="_blank" 
+                //rel="noopener noreferrer"
+                onClick={e => {
+                  e.preventDefault();
+                  handleButtonNavigate('/formularioregistro', num ?? "");
+                }}
+              >
                 <Button>Ir a formulario🚀</Button>
               </a>
             </div>

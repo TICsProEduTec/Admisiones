@@ -52,6 +52,7 @@ import {
   type UniqueIdentifier,
 } from "@dnd-kit/core"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs"
+import { Input } from "../ui/input"
 import { Badge } from "../ui/badge"
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from "../ui/dropdown-menu"
 import { Button } from "../ui/button"
@@ -68,6 +69,7 @@ export const schema = z.object({
   ciudad: z.string(),
   celular: z.string(),
   observacion: z.string(),
+  nivelInteres: z.string(),
   estado: z.string(),
   formulario1: z.string(),
   formulario2: z.string(),
@@ -86,7 +88,8 @@ function DraggableRow({ row }: { row: Row<z.infer<typeof schema>> }) {
       data-state={row.getIsSelected() && "selected"}
       data-dragging={isDragging}
       ref={setNodeRef}
-      className="relative z-0 data-[dragging=true]:z-10 data-[dragging=true]:opacity-80"
+      //className="relative z-0 data-[dragging=true]:z-10 data-[dragging=true]:opacity-80"
+      className="relative"
       style={{
         transform: CSS.Transform.toString(transform),
         transition: transition,
@@ -109,7 +112,7 @@ export function DataTable<TData, TValue>({
   setSelectedOferta,
 }: DataTableProps<TData, TValue> & {
   selectedOferta: string,
-  setSelectedOferta: (oferta: string) => void
+  setSelectedOferta: (oferta: string) => void,
 }) {
   const [datas, setData] = useState(data);
   const [rowSelection, setRowSelection] = useState({})
@@ -137,6 +140,14 @@ export function DataTable<TData, TValue>({
   const table = useReactTable({
     data,
     columns,
+    onSortingChange: setSorting,
+    onColumnFiltersChange: setColumnFilters,
+    getCoreRowModel: getCoreRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    onColumnVisibilityChange: setColumnVisibility,
+
     state: {
       sorting,
       columnVisibility,
@@ -147,14 +158,7 @@ export function DataTable<TData, TValue>({
     getRowId: (row) => row.id.toString(),
     enableRowSelection: true,
     onRowSelectionChange: setRowSelection,
-    onSortingChange: setSorting,
-    onColumnFiltersChange: setColumnFilters,
-    onColumnVisibilityChange: setColumnVisibility,
     onPaginationChange: setPagination,
-    getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getSortedRowModel: getSortedRowModel(),
     getFacetedRowModel: getFacetedRowModel(),
     getFacetedUniqueValues: getFacetedUniqueValues(),
   })
@@ -198,13 +202,21 @@ export function DataTable<TData, TValue>({
           </TabsTrigger>
         </TabsList>
         <div className="flex items-center gap-2">
+            <Input
+              placeholder="Busqueda por nombre"
+              value={(table.getColumn("nombreProspecto")?.getFilterValue() as number) ?? ""}
+              onChange={(event) =>
+                table.getColumn("nombreProspecto")?.setFilterValue(event.target.value)
+              }
+              className="max-w-sm text-black"
+            />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm">
-                  <ColumnsIcon />
-                  <span className="hidden lg:inline text-black">Personalizar columnas</span>
-                  <span className="lg:hidden text-black">Columns</span>
-                  <ChevronDownIcon />
+                    <ColumnsIcon />
+                    <span className="hidden lg:inline text-black">Personalizar columnas</span>
+                    <span className="lg:hidden text-black">Columns</span>
+                    <ChevronDownIcon />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
@@ -233,9 +245,11 @@ export function DataTable<TData, TValue>({
             </DropdownMenu>
         </div> 
       </div>
+      {/* overflow-auto*/}
       <TabsContent value={selectedOferta}
-        className="relative flex flex-col gap-4 overflow-auto px-4 lg:px-6">    
-        <div className="overflow-hidden rounded-lg border">
+        className="relative flex flex-col gap-4 overflow-visible px-4 lg:px-6">   
+        {/*overflow-hidden */}
+        <div className="overflow-visible rounded-lg border">
           <DndContext
             collisionDetection={closestCenter}
             modifiers={[restrictToVerticalAxis]}
@@ -244,7 +258,7 @@ export function DataTable<TData, TValue>({
             id={sortableId}
           >
           <Table>
-            <TableHeader className="sticky top-0 z-10 bg-muted">
+            <TableHeader className="sticky top-0 z-0 bg-muted">
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id}>
                   {headerGroup.headers.map((header) => {
@@ -298,12 +312,13 @@ export function DataTable<TData, TValue>({
           </DndContext>
         </div>
         <div className="flex items-center justify-between px-4">
-          <div className="hidden flex-1 text-sm text-muted-foreground lg:flex">
+          {/*Borrando el hidden */}
+          <div className="flex-1 text-sm text-muted-foreground lg:flex">
             {table.getFilteredSelectedRowModel().rows.length} of{" "}
             {table.getFilteredRowModel().rows.length} row(s) selected.
           </div>
           <div className="flex w-full items-center gap-8 lg:w-fit">
-            <div className="hidden items-center gap-2 lg:flex">
+            <div className="items-center gap-2 lg:flex">
               <Label htmlFor="rows-per-page" className="text-sm font-medium">
                 Rows per page
               </Label>
@@ -334,7 +349,7 @@ export function DataTable<TData, TValue>({
             <div className="ml-auto flex items-center gap-2 lg:ml-0">
               <Button
                 variant="default"
-                className="hidden h-8 w-8 p-0 lg:flex bg-black"
+                className="h-8 w-8 p-0 lg:flex bg-black"
                 onClick={() => table.setPageIndex(0)}
                 disabled={!table.getCanPreviousPage()}
               >
@@ -363,7 +378,7 @@ export function DataTable<TData, TValue>({
               </Button>
               <Button
                 variant="default"
-                className="hidden size-8 lg:flex bg-black"
+                className="size-8 lg:flex bg-black"
                 size="icon"
                 onClick={() => table.setPageIndex(table.getPageCount() - 1)}
                 disabled={!table.getCanNextPage()}

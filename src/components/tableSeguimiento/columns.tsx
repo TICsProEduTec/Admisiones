@@ -7,9 +7,10 @@ import { MoreHorizontal } from "lucide-react"
 import { FaIdCardAlt } from "react-icons/fa";
 import { FaPiggyBank } from "react-icons/fa";
 import * as serveFns from "@/server/gas";
-import { useEffect, useState } from "react"
-// This type is used to define the shape of our data.
-// You can use a Zod schema here if you want.
+import { useEffect, useState } from "react";
+import FormularioPCEI from "@/app/formularios/formularioMatriculas/PCEI/page"
+import { FaSyncAlt } from "react-icons/fa";
+
 export type Payment = {
     nombreProspecto: string
     fechaIngreso: string
@@ -19,12 +20,11 @@ export type Payment = {
     ciudad: string
     celular: string
     observacion: string
+    nivelInteres: string
     estado: string
     formulario1: string
     formulario2: string
 }
-
-
 const getDataBloq = async (num:string, nameSheet:string) => {
     try {
         const data = await serveFns.getNamesMatriculados(num,nameSheet);
@@ -34,17 +34,20 @@ const getDataBloq = async (num:string, nameSheet:string) => {
         return null;
     }
 }
-
+//const namesMatriz=["PATTY CORDOVA","NICOLE PIN","MARIA JOSE", "C.A. STO DOMINGO", "C.A. GUAYAQUIL", "PRUEBA", "MARCO VIVAR","FINANCIERO", "KAREN POGACHI", "KAROL POGACHI", "GENESIS RAMIREZ"]
+const namesMatriz=["C.A. CUENCA", "C.A. LAGO AGRIO", "C.A. QUITO-TUMBACO", "C.A. IBARRA", "C.A. LOJA", "C.A. LOS RIOS - MANABÍ"];
 const getStatusClass = (status: string) => {
     switch (status) {
         case "PENDIENTE":
-          return "bg-[#ffbd59] text-white rounded-lg";
+          return "bg-[#ffbd59] text-white rounded-lg text-center";
         case "MATRICULADO":
-          return "bg-green-500 text-white";
+          return "bg-green-500 text-white text-center";
         case "PERDIDO":
-          return "bg-red-500 text-white";
+          return "bg-red-500 text-white text-center";
+        case "VALIDANDO PAGO":
+          return "bg-blue-400 text-white text-center";
         default:
-          return "bg-gray-500 text-white";
+          return "bg-gray-500 text-white text-center";
     }
 }
 const calculateTimeLeft = (targetDate: Date) => {
@@ -66,20 +69,40 @@ const updateEstadoToPerdido = async (celular: string, estado: string) => {
     }
 };
 
-
-export const columns = (handleObservationChange: (observation: string, celular: string) => void, blockedData: { matriculados: Set<string>; pagos: Set<string> }, selectedOferta, nameA:string): ColumnDef<Payment>[] => {
+export const columns = (
+        handleObservationChange: (observation: string, celular: string) => void, 
+        blockedData: { matriculados: Set<string>; pagos: Set<string> }, 
+        selectedOferta:string, 
+        nameA:string,
+        navigate,
+        handleDataChange: (nombreProspecto: string, oferta: string, canalesDifusion: string, numeroCedula: string, ciudad: string, celular:string, nivelInteres:string) => void,
+        handleNotificacionE_A: (text: string) => void,
+        reloadBlockedData,
+        ): ColumnDef<Payment>[] => {
     if(!blockedData){
         return [];
     }
+   
+    const handleButtonNavigate = (path: string, numeroCelular: string): void => {
+        navigate(path, { state: { numeroCelular } });
+    };
     let url;
     if(selectedOferta == "INTENSIVO VIRTUAL"){
-        url="https://forms.gle/eQmtX2AWem7EYN1g9";
+        url="/formulariopcei";
     }else{
-        url="https://forms.gle/cy1AoB6miWMFet418";
+        url="/formulariocosta";
     }
     const handleClickVerificacion = async (numeroCedula: string): Promise<boolean> => {
         try {
             return await serveFns.verificarCedulaYRegistrar(numeroCedula, nameA);
+        } catch (error) {
+            console.error(error);
+            return false;
+        }
+    }
+    const handleClickVerificacionSierra = async (numeroCedula: string): Promise<boolean> => {
+        try {
+            return await serveFns.verificarCedulaYRegistrarSierra(numeroCedula, nameA);
         } catch (error) {
             console.error(error);
             return false;
@@ -94,6 +117,25 @@ export const columns = (handleObservationChange: (observation: string, celular: 
         {accessorKey: "ciudad", header: "Ciudad"},
         {accessorKey: "celular",header: "Celular"},
         {accessorKey: "observacion",header: "Observación"},
+        {
+            accessorKey: "nivelInteres",
+            header: "Nivel Interes",
+            cell: ({ row }) => {
+                const nivel = row.original.nivelInteres?.toLowerCase();
+                let color = "bg-gray-400";
+                if (nivel === "alto") color = "bg-green-500";
+                else if (nivel == "medio") color = "bg-yellow-400";
+                else if (nivel == "bajo") color = "bg-red-500";
+                return (
+                <div className="flex justify-center items-center">
+                    <span
+                    className={`inline-block w-4 h-4 rounded-full ${color}`}
+                    title={row.original.nivelInteres}
+                    ></span>
+                </div>
+                );
+            },
+        },
         {
             accessorKey: "estado",
             header: "Estado",
@@ -112,26 +154,53 @@ export const columns = (handleObservationChange: (observation: string, celular: 
                 if(row.original.estado === "PERDIDO"){
                     isBlocked = true;
                 }
+                const [verificando, setVerificando] = useState('');
+                if(verificando === "success"){
+                    isBlocked=true;
+                }
 
+                {/*}
                 // Handler asíncrono para el click
                 const handleClick = async (e: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => {
                     e.preventDefault();
                     const verificado = await handleClickVerificacion(numeroCedula);
                     if (verificado == false) {
-                        window.open(url, "_blank");
+                        //window.open(url, "_blank");
+                        //<FormularioPCEI />
                     }
                     // Si verificado es true, NO hace nada (bloquea el acceso)
                 };
-
+                    
+                */}
                 return (
-                    <a 
-                        href={url}
+                    <a
                         className={isBlocked ? `bloqueoM` : "habilitadoM"} 
-                        target="_blank" 
-                        rel="noopener noreferrer"
-                        onClick={handleClick}>
+                        onClick={async e => {
+                            e.preventDefault();
+                            setVerificando("cargando")
+                            let comprobacion;
+                            if(row.original.oferta === "INTENSIVO VIRTUAL"){
+                                comprobacion = await handleClickVerificacion(numeroCedula);
+                            }  else if(row.original.oferta === "ORDINARIO FORMAL SIERRA"){
+                                comprobacion = await handleClickVerificacionSierra(numeroCedula);
+                            }
+                            if (comprobacion) {
+                                setVerificando('success')
+                                handleNotificacionE_A("matriculado");
+                                reloadBlockedData();
+                            }else{
+                                setVerificando('success')
+                                handleButtonNavigate(url, row.original.celular);
+                            }
+                        }}
+                    >
                         <button className="color-white">
-                            <FaIdCardAlt color="white" size={20} />
+                            {(verificando==="cargando") ?
+                                    <FaSyncAlt />:
+                                (verificando==="success" || verificando === "") ?
+                                    <FaIdCardAlt color="white" size={20} />:
+                                null
+                            }
                         </button>
                     </a>
                 );
@@ -147,16 +216,24 @@ export const columns = (handleObservationChange: (observation: string, celular: 
                 if(row.original.estado === "PERDIDO"){
                     isBlocked = false;
                     isBlocked2 = false;
-                }else if(row.original.estado === "PENDIENTE"){
-                    isBlocked2 = blockedData.pagos.has(String(row.original.celular));
+                }else if(row.original.estado === "VALIDANDO PAGO"){
                     isBlocked = blockedData.matriculados.has(String(row.original.celular));
-                    if(isBlocked && isBlocked2 && row.original.estado === "PENDIENTE"){
+                    isBlocked2 = blockedData.pagos.has(String(row.original.celular));
+                    if(isBlocked && isBlocked2){
                         updateEstadoToPerdido(row.original.celular, "MATRICULADO")
+                    }else if(isBlocked){
+                        isBlocked2=true
                     }
                 }
 
                 return (
-                    <a href="https://forms.gle/1cfapZdDBvXkFG8D6" className={isBlocked2 && isBlocked ? `bloqueoP` : isBlocked ? "habilitadoP": "bloqueoP"} target="_blank" rel="noopener noreferrer">
+                    <a 
+                        className={isBlocked2 && isBlocked ? `bloqueoP` : isBlocked ? "habilitadoP": "bloqueoP"} 
+                        onClick={e => {
+                            e.preventDefault();
+                            handleButtonNavigate('/formulariopagos', row.original.celular);
+                        }}
+                    >
                         <button>
                             <FaPiggyBank color="white" size={22} />
                         </button>
@@ -167,35 +244,38 @@ export const columns = (handleObservationChange: (observation: string, celular: 
         {
             id: "actions",
             cell: ({ row }) => {
-            const payment = row.original
-            /*
+                //const verificacion = namesMatriz.includes(nameA);
+                const verificacion = namesMatriz.includes(String(nameA));
+                const payment = row.original
                 const [timeLeft, setTimeLeft] = useState(calculateTimeLeft(new Date(new Date(payment.fechaIngreso).getTime() + 7 * 24 * 60 * 60 * 1000)));
-                const [estado, setEstado] = useState(timeLeft.total <= 0 ? "PERDIDO" : payment.estado);
-                useEffect(() => {
-                    if (estado === "PERDIDO") return; // Si ya está perdido, no iniciar el temporizador.
-                
-                    const timer = setInterval(() => {
-                        const newTimeLeft = calculateTimeLeft(
-                            new Date(new Date(payment.fechaIngreso).getTime() + 7 * 24 * 60 * 60 * 1000)
-                        );
-                
-                        setTimeLeft(newTimeLeft);
-                        if (newTimeLeft.days <= 0 && newTimeLeft.hours <= 0 && newTimeLeft.minutes <= 0 && newTimeLeft.seconds <= 0 && newTimeLeft.seconds <= 0) {
-                            clearInterval(timer);
-                            setEstado("PERDIDO");
+                if(verificacion === true && selectedOferta !== "ORDINARIO FORMAL COSTA"){
+                    const [estado, setEstado] = useState(timeLeft.total <= 0 ? "PERDIDO" : payment.estado);
+                    useEffect(() => {
+                        if (estado === "PERDIDO") return; // Si ya está perdido, no iniciar el temporizador.
+                    
+                        const timer = setInterval(() => {
+                            const newTimeLeft = calculateTimeLeft(
+                                new Date(new Date(payment.fechaIngreso).getTime() + 7 * 24 * 60 * 60 * 1000)
+                            );
+                    
+                            setTimeLeft(newTimeLeft);
+                            if (newTimeLeft.days <= 0 && newTimeLeft.hours <= 0 && newTimeLeft.minutes <= 0 && newTimeLeft.seconds <= 0 && newTimeLeft.seconds <= 0) {
+                                clearInterval(timer);
+                                setEstado("PERDIDO");
+                            }
+                        }, 1000);
+                    
+                        return () => clearInterval(timer);
+                    }, [estado]);
+                    
+                    useEffect(() => {
+                        if (estado === "PERDIDO" && payment.estado === "PENDIENTE") {
+                            console.log(payment.celular) 
+                            updateEstadoToPerdido(payment.celular, estado);
                         }
-                    }, 1000);
-                
-                    return () => clearInterval(timer);
-                }, [estado]);
-                
-                useEffect(() => {
-                    if (estado === "PERDIDO" && payment.estado === "PENDIENTE") {
-                        console.log(payment.celular) 
-                        updateEstadoToPerdido(payment.celular, estado);
-                    }
-                }, [estado]);
-            */
+                    }, [estado]);
+                }
+            
             
             return (
                 <DropdownMenu>
@@ -205,15 +285,31 @@ export const columns = (handleObservationChange: (observation: string, celular: 
                         <MoreHorizontal className="h-4 w-4" />
                         </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="bg-white shadow-lg rounded-md p-4 text-black">
-                        {/*<DropdownMenuLabel className="flex justify-center items-center text-center font-bold ">Caduca en:</DropdownMenuLabel><DropdownMenuItem className="cursor-default text-center">{timeLeft.days}d {timeLeft.hours}h {timeLeft.minutes}m {timeLeft.seconds}s</DropdownMenuItem>*/}
+                    <DropdownMenuContent 
+                        align="end" 
+                        className="bg-white shadow-lg rounded-md p-4 text-black z-10" 
+                    >
+                        {verificacion === true ? (
+                            <>
+                                <DropdownMenuLabel className="flex justify-center items-center text-center font-bold ">Caduca en:</DropdownMenuLabel>
+                                <DropdownMenuItem className="cursor-default text-center">
+                                    {timeLeft.days}d {timeLeft.hours}h {timeLeft.minutes}m {timeLeft.seconds}s
+                                </DropdownMenuItem>
+                            </>
+                        ) : null}
                         <DropdownMenuLabel className="flex justify-center items-center text-center font-bold ">Acciones</DropdownMenuLabel>
-                        <DropdownMenuItem
-                        onClick={() => handleObservationChange(payment.observacion, payment.celular)}
-                        className="cursor-pointer"
-                        >
-                            Cambiar observación
-                        </DropdownMenuItem>
+                            <DropdownMenuItem
+                                onClick={() => handleObservationChange(payment.observacion, payment.celular)}
+                                className="cursor-pointer"
+                            >
+                                Cambiar observación
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                                onClick={() => handleDataChange(payment.nombreProspecto, payment.oferta, payment.canalesDifusion, payment.numeroCedula, payment.ciudad, payment.celular, payment.nivelInteres )}
+                                className="cursor-pointer"
+                            >
+                                Cambiar datos
+                            </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
             )
